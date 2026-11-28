@@ -3,94 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>videoteca — your own streaming service, on your own PC</title>
-<meta name="description" content="Free, open-source home media server for movies, shows, ebooks and audiobooks you own. Windows-first, one-command install, with a step-by-step video series.">
-<meta property="og:title" content="videoteca — your own streaming service, on your own PC">
-<meta property="og:description" content="Jellyfin, a streaming-style ebook library and synced audiobooks, installed with one command on Windows.">
+<title>videoteca · Start owning</title>
+<meta name="description" content="You've been renting. Start owning. videoteca is a free, open-source home media server that turns a PC you already have into your own streaming service for movies, shows, ebooks and audiobooks you own.">
+<meta property="og:title" content="videoteca · You've been renting. Start owning.">
+<meta property="og:description" content="Your own streaming service, for things that are actually yours. Free, open source, one command to install on the PC you already have.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://edentorres.github.io/videoteca/">
+<meta property="og:site_name" content="videoteca">
+<meta name="twitter:card" content="summary">
+<meta name="color-scheme" content="dark light">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23111827'/><path d='M24 18l22 14-22 14z' fill='%23a78bfa'/></svg>">
-<style>
-  :root {
-    --bg: #0b0d14; --bg-2: #121522; --card: #161a2a; --line: #262b40;
-    --text: #e8eaf3; --muted: #9aa1bb; --accent: #a78bfa; --accent-2: #60a5fa; --ok: #34d399;
-    --radius: 16px; --max: 1120px;
-  }
-  @media (prefers-color-scheme: light) {
-    :root:not([data-theme="dark"]) {
-      --bg: #f7f7fb; --bg-2: #ffffff; --card: #ffffff; --line: #e3e5ef;
-      --text: #141625; --muted: #5b6078; --accent: #7c3aed; --accent-2: #2563eb; --ok: #059669;
-    }
-  }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  a { color: var(--accent-2); }
-  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
-  header.nav { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(10px); background: color-mix(in srgb, var(--bg) 80%, transparent); border-bottom: 1px solid var(--line); }
-  header.nav .wrap { display: flex; align-items: center; gap: 20px; height: 60px; }
-  .brand { font-weight: 700; letter-spacing: -0.02em; color: var(--text); text-decoration: none; display: flex; gap: 10px; align-items: center; }
-  .brand svg { width: 26px; height: 26px; }
-  nav.links { margin-left: auto; display: flex; gap: 18px; }
-  nav.links a { color: var(--muted); text-decoration: none; font-size: 15px; }
-  nav.links a:hover { color: var(--text); }
-  @media (max-width: 720px) { nav.links a:not(.cta) { display: none; } }
-  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 999px; font-weight: 600; text-decoration: none; border: 1px solid var(--line); color: var(--text); background: var(--card); }
-  .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border: 0; }
-  .btn:hover { filter: brightness(1.08); }
-  nav.links a.cta { color: var(--text); font-weight: 600; }
-
-  .hero { padding: 88px 0 56px; text-align: center; background: radial-gradient(60% 50% at 50% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent); }
-  .eyebrow { display: inline-block; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); border-radius: 999px; padding: 4px 12px; }
-  h1 { font-size: clamp(36px, 6vw, 64px); line-height: 1.05; letter-spacing: -0.03em; margin: 18px auto 16px; max-width: 14ch; }
-  .lead { font-size: clamp(17px, 2.2vw, 20px); color: var(--muted); max-width: 62ch; margin: 0 auto 28px; }
-  .hero .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-  .terminal { margin: 44px auto 0; max-width: 640px; text-align: left; background: #0a0c12; color: #d6dbea; border: 1px solid #23283b; border-radius: 12px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
-  .terminal .bar { display: flex; gap: 6px; padding: 10px 12px; background: #131726; }
-  .terminal .bar i { width: 11px; height: 11px; border-radius: 50%; background: #3a3f55; }
-  .terminal pre { margin: 0; padding: 18px 20px; font: 14px/1.7 ui-monospace, "Cascadia Code", Consolas, monospace; overflow-x: auto; }
-  .terminal .p { color: #a78bfa; } .terminal .ok { color: #34d399; } .terminal .dim { color: #6b7290; }
-
-  section { padding: 72px 0; scroll-margin-top: 60px; }
-  section.alt { background: var(--bg-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  h2 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.02em; margin: 0 0 10px; }
-  .sub { color: var(--muted); margin: 0 0 36px; max-width: 64ch; }
-  .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
-  .card h3 { margin: 10px 0 6px; font-size: 19px; }
-  .card p { margin: 0; color: var(--muted); font-size: 15px; }
-  .icon { font-size: 26px; }
-
-  .videos { display: grid; gap: 22px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
-  .video { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
-  .thumb { position: relative; aspect-ratio: 16/9; background: linear-gradient(135deg, #1d1636, #0f1b33); display: grid; place-items: center; cursor: pointer; border: 0; padding: 0; width: 100%; color: #fff; }
-  .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .thumb .play { position: relative; width: 64px; height: 64px; border-radius: 50%; background: rgba(0,0,0,.55); display: grid; place-items: center; }
-  .thumb .play::after { content: ""; border-left: 20px solid #fff; border-top: 12px solid transparent; border-bottom: 12px solid transparent; margin-left: 5px; }
-  .thumb.soon { cursor: default; }
-  .thumb.soon .badge { position: relative; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #c4b5fd; border: 1px solid #4c3f7a; border-radius: 999px; padding: 6px 12px; }
-  .thumb iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .video .meta { padding: 16px 18px 20px; }
-  .video .ep { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
-  .video h3 { margin: 6px 0 6px; font-size: 17px; line-height: 1.35; }
-  .video p { margin: 0; color: var(--muted); font-size: 14px; }
-  .shorts-note { margin-top: 26px; color: var(--muted); font-size: 15px; }
-
-  ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
-  ol.steps li { counter-increment: s; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px 18px 64px; position: relative; }
-  ol.steps li::before { content: counter(s); position: absolute; left: 18px; top: 18px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--accent); }
-  code { font: 14px ui-monospace, Consolas, monospace; background: color-mix(in srgb, var(--accent) 10%, transparent); padding: 2px 6px; border-radius: 6px; }
-
-  details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; }
-  details + details { margin-top: 12px; }
-  summary { cursor: pointer; font-weight: 600; }
-  details p { color: var(--muted); margin: 10px 0 0; }
-
-  .legal { border-left: 3px solid var(--ok); }
-  footer { padding: 40px 0 60px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
-  footer .wrap { display: flex; gap: 20px; flex-wrap: wrap; justify-content: space-between; }
-</style>
+<link rel="stylesheet" href="assets/style.css">
+<script>
+  // Progressive enhancement: hide-until-revealed only applies when site.js actually runs.
+  document.documentElement.classList.add('js');
+  setTimeout(function () { if (!window.__videoteca) document.documentElement.classList.remove('js'); }, 2500);
+</script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/></symbol>
+  <symbol id="i-head" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-win" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="i-tv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8M10 10l4 2-4 2z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></symbol>
+</svg>
 
 <header class="nav">
   <div class="wrap">
@@ -98,27 +45,473 @@
       <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1b1730"/><path d="M24 18l22 14-22 14z" fill="#a78bfa"/></svg>
       videoteca
     </a>
-    <nav class="links">
-      <a href="#features">Features</a>
-      <a href="#videos">Video guide</a>
-      <a href="#install">Install</a>
-      <a href="#faq">FAQ</a>
-      <a class="cta" data-link="repo" href="#">GitHub →</a>
+    <nav class="links" aria-label="Main">
+      <a class="wide" href="#bill">Why own</a>
+      <a class="wide" href="#calculator">Calculator</a>
+      <a class="wide" href="#videos">Video guide</a>
+      <a href="blog/">Blog</a>
+      <a class="cta" href="#install">Install</a>
     </nav>
   </div>
 </header>
 
-<main id="top">
-  <section class="hero">
+<main id="main">
+
+  <!-- 1. HERO -->
+  <section class="hero" id="top">
     <div class="wrap">
-      <span class="eyebrow">Free &amp; open source · Windows-first</span>
-      <h1>Your own streaming service, on your own PC.</h1>
-      <p class="lead">videoteca turns a spare computer into a home media server for the movies, shows, ebooks and audiobooks <strong>you already own</strong>, on your TV, phone and laptop, with no subscription. One command installs everything, already tuned.</p>
-      <div class="actions">
-        <a class="btn primary" href="#videos">▶ Watch the video guide</a>
-        <a class="btn" data-link="repo" href="#">View on GitHub</a>
+      <div>
+        <span class="eyebrow">Free &amp; open source · Windows-first</span>
+        <h1>You've been renting. <span class="line2">Start owning.</span></h1>
+        <p class="lead">videoteca turns a PC you already have into <strong>your own streaming service</strong> for movies, shows, ebooks and audiobooks. Free, open source, one command to install. For the things that are actually yours.</p>
+        <div class="actions">
+          <a class="btn primary" href="#install"><svg aria-hidden="true"><use href="#i-down"/></svg>Install videoteca</a>
+          <a class="btn ghost" href="#videos"><svg aria-hidden="true"><use href="#i-play"/></svg>Watch the video guide</a>
+        </div>
+        <p class="microcopy">Never used a terminal? Start with the video guide.</p>
       </div>
-      <div class="terminal" role="img" aria-label="Terminal showing a successful install">
+      <figure class="hero-visual" style="margin:0">
+        <div class="screen">
+          <svg viewBox="0 0 640 410" role="img" aria-labelledby="hero-svg-t">
+            <title id="hero-svg-t">Illustration of a streaming-style home screen with rows for movies, ebooks and audiobooks</title>
+            <defs>
+              <linearGradient id="hg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient>
+              <linearGradient id="hg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f59e0b"/><stop offset="1" stop-color="#9a3412"/></linearGradient>
+              <linearGradient id="hg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#064e3b"/></linearGradient>
+              <linearGradient id="hg4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ec4899"/><stop offset="1" stop-color="#831843"/></linearGradient>
+              <linearGradient id="hg5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0ea5e9"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient>
+              <linearGradient id="hfade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b0e18" stop-opacity=".95"/><stop offset=".6" stop-color="#0b0e18" stop-opacity=".2"/><stop offset="1" stop-color="#0b0e18" stop-opacity="0"/></linearGradient>
+            </defs>
+            <rect width="640" height="410" fill="#0b0e18"/>
+            <rect x="0" y="0" width="640" height="150" fill="url(#hg1)" opacity=".85"/>
+            <rect x="0" y="0" width="640" height="150" fill="url(#hfade)"/>
+            <rect x="24" y="20" width="70" height="10" rx="5" fill="#fff" opacity=".85"/>
+            <rect x="420" y="20" width="44" height="8" rx="4" fill="#fff" opacity=".45"/><rect x="474" y="20" width="44" height="8" rx="4" fill="#fff" opacity=".45"/><rect x="528" y="20" width="44" height="8" rx="4" fill="#fff" opacity=".45"/><circle cx="600" cy="24" r="8" fill="#fff" opacity=".5"/>
+            <rect x="24" y="62" width="190" height="16" rx="5" fill="#fff"/>
+            <rect x="24" y="86" width="250" height="8" rx="4" fill="#fff" opacity=".55"/>
+            <rect x="24" y="100" width="210" height="8" rx="4" fill="#fff" opacity=".55"/>
+            <rect x="24" y="118" width="70" height="20" rx="10" fill="#fff"/><path d="M42 122l9 6-9 6z" fill="#0b0e18"/>
+            <g class="row-anim">
+              <rect x="24" y="166" width="96" height="8" rx="4" fill="#9aa1bb"/>
+              <rect x="24" y="182" width="104" height="58" rx="8" fill="url(#hg2)"/><rect x="138" y="182" width="104" height="58" rx="8" fill="url(#hg3)"/><rect x="252" y="182" width="104" height="58" rx="8" fill="url(#hg4)"/><rect x="366" y="182" width="104" height="58" rx="8" fill="url(#hg5)"/><rect x="480" y="182" width="104" height="58" rx="8" fill="url(#hg1)"/><rect x="594" y="182" width="104" height="58" rx="8" fill="url(#hg2)"/>
+              <rect x="24" y="234" width="60" height="4" rx="2" fill="#fff" opacity=".9"/>
+            </g>
+            <g class="row-anim">
+              <rect x="24" y="256" width="80" height="8" rx="4" fill="#9aa1bb"/>
+              <rect x="24" y="272" width="44" height="64" rx="4" fill="url(#hg4)"/><rect x="76" y="272" width="44" height="64" rx="4" fill="url(#hg5)"/><rect x="128" y="272" width="44" height="64" rx="4" fill="url(#hg3)"/><rect x="180" y="272" width="44" height="64" rx="4" fill="url(#hg2)"/><rect x="232" y="272" width="44" height="64" rx="4" fill="url(#hg1)"/><rect x="284" y="272" width="44" height="64" rx="4" fill="url(#hg4)"/>
+              <rect x="352" y="256" width="96" height="8" rx="4" fill="#9aa1bb"/>
+              <rect x="352" y="272" width="64" height="64" rx="8" fill="url(#hg3)"/><rect x="424" y="272" width="64" height="64" rx="8" fill="url(#hg1)"/><rect x="496" y="272" width="64" height="64" rx="8" fill="url(#hg2)"/><rect x="568" y="272" width="64" height="64" rx="8" fill="url(#hg5)"/>
+            </g>
+            <g class="row-anim">
+              <rect x="24" y="356" width="120" height="8" rx="4" fill="#9aa1bb"/>
+              <rect x="24" y="372" width="104" height="58" rx="8" fill="url(#hg5)"/><rect x="138" y="372" width="104" height="58" rx="8" fill="url(#hg1)"/><rect x="252" y="372" width="104" height="58" rx="8" fill="url(#hg3)"/><rect x="366" y="372" width="104" height="58" rx="8" fill="url(#hg4)"/><rect x="480" y="372" width="104" height="58" rx="8" fill="url(#hg2)"/>
+            </g>
+          </svg>
+        </div>
+        <figcaption>Illustration. The real thing runs on Jellyfin, Calibre-Web and Audiobookshelf, themed to match.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 2. THE MONTHLY BILL -->
+  <section id="bill" class="alt">
+    <div class="wrap">
+      <div class="bill">
+        <div class="reveal">
+          <p class="kicker">The number</p>
+          <h2>$69 a month. Four services. Nothing to keep.</h2>
+          <p class="sub">The average US household that pays for streaming pays for four video services, about $69 a month. Add music and that's $983 a year. Over 40 years: $39,355, and if you cancel tomorrow you keep nothing. <strong>That's not a scam. It's renting.</strong> Renting is fine for things you watch once. It's a bad deal for the things you love.</p>
+          <p class="src">Sources: 4 services / $69 a month, Deloitte Digital Media Trends 2026 via <a href="https://variety.com/2026/tv/news/how-much-us-households-spend-streaming-video-deloitte-study-1236694151/" rel="noopener">Variety</a>. Spotify Premium $12.99, <a href="https://www.idropnews.com/news/spotify-premium-price-hike-apple-music-switch/258387/" rel="noopener">iDrop News</a>. Our math: $81.99 × 12 = $983.88 a year; × 40 = $39,355, with no inflation and no price increases.</p>
+        </div>
+
+        <div class="receipt bill-anim reveal d1" data-per-year="983.88">
+          <h3>Your monthly bill, on average</h3>
+          <div class="chips" aria-label="Four video services and one music service">
+            <span class="chip"><i></i>Video service 1</span>
+            <span class="chip c2"><i></i>Video service 2</span>
+            <span class="chip c3"><i></i>Video service 3</span>
+            <span class="chip c4"><i></i>Video service 4</span>
+            <span class="chip c5"><i></i>Music $12.99</span>
+          </div>
+          <div class="lines">
+            <div><span>Four video services, together</span><strong>$69.00</strong></div>
+            <div><span>Music</span><strong>$12.99</strong></div>
+            <div><span>Every month</span><strong>$81.99</strong></div>
+            <div><span>Every year</span><strong>$983.88</strong></div>
+            <div class="total"><span>After <span data-bill-years>40 years</span></span><strong data-bill-total>$39,355</strong></div>
+          </div>
+          <div class="years" aria-hidden="true">
+            <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+            <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+            <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+            <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+          </div>
+          <p class="years-cap">One square per year, 40 years.</p>
+          <div class="lines" style="margin-top:14px">
+            <div class="kept"><span>What you keep if you cancel</span><strong>Nothing</strong></div>
+          </div>
+          <div class="priceline" aria-label="Netflix Standard price history">
+            <span>Netflix Standard:</span>
+            <span class="step">$15.49</span><span class="arrow" aria-hidden="true">→</span>
+            <span class="step">$17.99<small>Jan 2025</small></span><span class="arrow" aria-hidden="true">→</span>
+            <span class="step">$19.99<small>Mar 2026</small></span>
+          </div>
+          <p class="src">Netflix prices: <a href="https://www.macrumors.com/2025/01/21/netflix-2025-price-increase/" rel="noopener">MacRumors</a>, <a href="https://finance.yahoo.com/markets/stocks/articles/netflix-raises-prices-across-us-135935107.html" rel="noopener">Yahoo Finance</a>.</p>
+        </div>
+      </div>
+
+      <div class="cancel-demo reveal">
+        <div class="demo-controls">
+          <h3 style="margin:0;flex:1 1 220px">What cancelling looks like</h3>
+          <button type="button" class="btn js-only" data-cancel aria-pressed="false">Cancel the subscriptions</button>
+        </div>
+        <div class="panels">
+          <div class="panel rented dark">
+            <header>
+              <h3>Rented: a subscription</h3>
+              <span class="status live">Available</span><span class="status gone">Gone</span>
+            </header>
+            <div class="tiles" aria-hidden="true">
+              <div class="tile t1"></div><div class="tile t2"></div><div class="tile t3"></div><div class="tile t4"></div><div class="tile t5"></div><div class="tile t6"></div>
+              <div class="tile t3"></div><div class="tile t5"></div><div class="tile t1"></div><div class="tile t6"></div><div class="tile t2"></div><div class="tile t4"></div>
+              <div class="lock"><svg><use href="#i-lock"/></svg>Subscription ended</div>
+            </div>
+            <p class="note">Cancel Netflix, Disney+, Hulu, HBO Max, Spotify or Kindle Unlimited and you keep nothing: you were paying for access.</p>
+          </div>
+          <div class="panel owned">
+            <header>
+              <h3>Owned: DRM-free files and discs</h3>
+              <span class="status live">Still yours</span>
+            </header>
+            <div class="tiles" aria-hidden="true">
+              <div class="tile t4"></div><div class="tile t2"></div><div class="tile t5"></div><div class="tile t1"></div><div class="tile t3"></div><div class="tile t6"></div>
+              <div class="tile t1"></div><div class="tile t6"></div><div class="tile t4"></div><div class="tile t2"></div><div class="tile t5"></div><div class="tile t3"></div>
+            </div>
+            <p class="note">A DRM-free file lives on your disk and opens in any app. A disc sits on your shelf. Neither cares whether a store still exists.</p>
+          </div>
+        </div>
+        <p class="src">Subscriptions are access, not purchases; California's AB 2426 even leaves them out of its "buy" rules for that reason (<a href="https://mofo.com/resources/insights/250318-a-new-california-digital-content-law-establishes" rel="noopener">MoFo</a>). Audible is different: see the next section.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. EVEN WHEN YOU BUY IT -->
+  <section id="buy">
+    <div class="wrap">
+      <div class="reveal">
+        <p class="kicker">"Buy" doesn't always mean buy</p>
+        <h2>Even when you "buy" it, you might not own it.</h2>
+        <p class="sub">A digital "purchase" is often a license. Usually nothing happens. Sometimes it does.</p>
+      </div>
+      <div class="cases">
+        <article class="case reveal">
+          <div class="when">Kindle · 2009</div>
+          <p>Amazon remotely deleted copies of Orwell's <cite>1984</cite> and <cite>Animal Farm</cite> from customers' Kindles after a rights problem with the seller. It refunded buyers, and Jeff Bezos publicly apologized.</p>
+          <p class="src"><a href="https://techcrunch.com/2009/07/17/amazon-puts-orwell-e-books-in-the-memory-hole" rel="noopener">TechCrunch</a> · <a href="https://www.engadget.com/2009/07/17/amazon-remotely-deletes-orwell-e-books-from-kindles-unpersons-r/" rel="noopener">Engadget</a> · apology: <a href="https://www.eweek.com/fr/mobile/amazon-ceo-bezos-apologizes-for-orwell-deletion-from-kindle/" rel="noopener">eWeek</a></p>
+        </article>
+        <article class="case reveal d1">
+          <div class="when">Kindle · 2025</div>
+          <p>On February 26, 2025, Amazon removed "Download &amp; Transfer via USB", the option that let you keep your own backup copy of Kindle books you bought. The checkout now says you're <em>"purchasing a license to the content."</em></p>
+          <p class="src"><a href="https://www.vice.com/en/article/amazon-is-killing-your-ability-to-download-kindle-books-next-week" rel="noopener">Vice</a> · <a href="https://goodereader.com/blog/forum/topic/amazon-changes-licensing-text-when-kindle-books-are-purchased" rel="noopener">Good e-Reader</a></p>
+        </article>
+        <article class="case reveal">
+          <div class="when">PlayStation · 2023 and 2026</div>
+          <p>In December 2023, Sony announced that 1,300+ Discovery TV seasons people had paid for would disappear from their libraries. After the backlash, a new licensing deal kept them, "for at least 30 months." In 2026, Sony announced the removal of 551 purchased StudioCanal films from UK and European libraries on September 1, with no refunds mentioned.</p>
+          <p class="src">2023: <a href="https://www.pushsquare.com/news/2023/12/playstation-users-set-to-lose-hundreds-of-tv-shows-they-paid-for" rel="noopener">Push Square</a> · reversal: <a href="https://www.tweaktown.com/news/95110/sony-wont-remove-discovery-tv-content-from-playstation-customers-for-at-least-30-months/index.html" rel="noopener">TweakTown</a> · 2026: <a href="https://gameinformer.com/2026/06/29/playstation-will-remove-hundreds-of-purchased-movies-and-tv-shows-from-user-libraries-in" rel="noopener">Game Informer</a>, <a href="https://www.tomshardware.com/video-games/playstation/playstation-is-removing-over-500-movies-from-uk-customers-accounts-with-no-refunds-iconic-films-like-terminator-2-apocalypse-now-and-mulholland-drive-are-getting-deleted" rel="noopener">Tom's Hardware</a></p>
+        </article>
+        <article class="case reveal d1">
+          <div class="when">The law caught up</div>
+          <p>Since January 1, 2025, California requires digital stores to say clearly when "buying" only gets you a license (AB 2426). In April 2025, a class action accused Apple of implying Apple Books purchases were owned.</p>
+          <p class="src">Law: <a href="https://www.morganlewis.com/pubs/2024/10/california-becomes-first-state-to-pass-law-targeting-advertising-of-digital-media-licenses" rel="noopener">Morgan Lewis</a> · <a href="https://calmatters.digitaldemocracy.org/bills/CA_202320240AB2426" rel="noopener">Digital Democracy</a> · lawsuit (an accusation, not a ruling): <a href="https://www.macrumors.com/2025/04/02/apple-books-licensing-lawsuit/" rel="noopener">MacRumors</a></p>
+        </article>
+      </div>
+      <blockquote class="founder reveal">
+        <p>"We buy things, and the content isn't ours."</p>
+        <footer>The founder of videoteca</footer>
+      </blockquote>
+    </div>
+  </section>
+
+  <!-- 4. THE FIX + CALCULATOR + WHERE TO BUY -->
+  <section id="own" class="alt">
+    <div class="wrap">
+      <div class="reveal">
+        <p class="kicker">The way out</p>
+        <h2>The fix is old-fashioned: own a copy.</h2>
+        <p class="sub">Buy a DRM-free file and it's a file: it lives on your disk, opens in any app, and doesn't care whether a store still exists. Buy a disc and it's the one copy nobody can take back. <strong>For audiobooks and ebooks, owning costs about the same as renting. For movies, dropping the services you barely use and buying the few you rewatch can save real money.</strong></p>
+      </div>
+
+      <div class="reveal">
+        <table class="compare">
+          <caption class="visually-hidden">Rent vs own, by kind of media (US list prices)</caption>
+          <thead><tr><th scope="col"></th><th scope="col">Rent</th><th scope="col">Own</th><th scope="col">Money</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Audiobooks</th><td data-label="Rent">Audible Premium Plus $14.95/mo</td><td data-label="Own">Libro.fm $14.99/mo, DRM-free files</td><td data-label="Money"><span class="tag warn">Same price</span> The difference is you keep the files</td></tr>
+            <tr><th scope="row">Ebooks</th><td data-label="Rent">Kindle Unlimited $11.99/mo</td><td data-label="Own">~1 DRM-free ebook/mo</td><td data-label="Money"><span class="tag warn">About the same</span> You keep the books</td></tr>
+            <tr><th scope="row">Music</th><td data-label="Rent">Spotify $12.99/mo</td><td data-label="Own">1 Bandcamp album/mo (~$9)</td><td data-label="Money"><span class="tag info">Cheaper, but not the same thing</span> One album isn't a whole catalog</td></tr>
+            <tr><th scope="row">Movies &amp; shows</th><td data-label="Rent">4 services, ~$69/mo</td><td data-label="Own">1–2 movies/mo + what you already have</td><td data-label="Money"><span class="tag ok">Saves ~$34–39/mo</span> <span class="est">estimate</span></td></tr>
+          </tbody>
+        </table>
+        <p class="src">Prices: <a href="https://stream-wiser.com/prices" rel="noopener">Stream-Wiser</a> (Disney+, Hulu, HBO Max), <a href="https://subbuddy.io/en/services/compare/audible-vs-kindle-unlimited" rel="noopener">SubBuddy</a> (Audible, Kindle Unlimited, Libro.fm), <a href="https://www.idropnews.com/news/spotify-premium-price-hike-apple-music-switch/258387/" rel="noopener">iDrop News</a> (Spotify), <a href="https://variety.com/2026/tv/news/how-much-us-households-spend-streaming-video-deloitte-study-1236694151/" rel="noopener">Variety</a> ($69 average). Movie saving is our estimate: $69 minus 2 movies at about $15–17.50 each.</p>
+      </div>
+
+      <!-- Rent vs Own calculator. Spec: MENSAJE_PRODUCTO.md section 4. Math in assets/calc.js. -->
+      <div class="calc" id="calculator">
+        <div class="reveal">
+          <h3 style="font-size:clamp(24px,3.4vw,32px);letter-spacing:-0.02em;margin-bottom:8px">Rent vs Own: your numbers</h3>
+          <p class="sub" style="margin-bottom:20px">Change anything. Defaults are the average household plus a reader and listener. Prices checked <span data-prices-checked>November 2026</span>.</p>
+          <noscript><p class="disclosure">Turn on JavaScript to change the numbers. The result shown is the default scenario.</p></noscript>
+          <form id="calc-form" novalidate>
+            <fieldset>
+              <legend>What you pay for now</legend>
+              <div class="seg" role="radiogroup" aria-label="Video services">
+                <label><input type="radio" name="video-mode" value="average" checked> Average household: $69</label>
+                <label><input type="radio" name="video-mode" value="pick"> Pick my services</label>
+              </div>
+              <div id="svc-list" class="svc-list" hidden>
+                <div class="field"><label class="check" for="svc-netflix"><input type="checkbox" id="svc-netflix" name="svc-netflix" checked>Netflix Standard</label><span class="money"><span aria-hidden="true">$</span><input class="svc-price" type="number" inputmode="decimal" min="0" step="0.01" id="svc-netflix-price" name="svc-netflix-price" value="19.99" aria-label="Netflix Standard price per month"></span></div>
+                <div class="field"><label class="check" for="svc-disney"><input type="checkbox" id="svc-disney" name="svc-disney" checked>Disney+ (no ads)</label><span class="money"><span aria-hidden="true">$</span><input class="svc-price" type="number" inputmode="decimal" min="0" step="0.01" id="svc-disney-price" name="svc-disney-price" value="21.49" aria-label="Disney+ price per month"></span></div>
+                <div class="field"><label class="check" for="svc-hulu"><input type="checkbox" id="svc-hulu" name="svc-hulu" checked>Hulu (no ads)</label><span class="money"><span aria-hidden="true">$</span><input class="svc-price" type="number" inputmode="decimal" min="0" step="0.01" id="svc-hulu-price" name="svc-hulu-price" value="21.49" aria-label="Hulu price per month"></span></div>
+                <div class="field"><label class="check" for="svc-hbo"><input type="checkbox" id="svc-hbo" name="svc-hbo" checked>HBO Max Standard</label><span class="money"><span aria-hidden="true">$</span><input class="svc-price" type="number" inputmode="decimal" min="0" step="0.01" id="svc-hbo-price" name="svc-hbo-price" value="18.49" aria-label="HBO Max Standard price per month"></span></div>
+              </div>
+              <div class="field"><label class="check" for="music"><input type="checkbox" id="music" name="music" checked><span>Music subscription<small>Spotify Premium; edit for another service</small></span></label><span class="money"><span aria-hidden="true">$</span><input type="number" inputmode="decimal" min="0" step="0.01" id="music-price" name="music-price" value="12.99" aria-label="Music subscription price per month"></span></div>
+              <div class="field"><label class="check" for="audible"><input type="checkbox" id="audible" name="audible" checked>Audible Premium Plus</label><span class="money"><span aria-hidden="true">$</span><input type="number" inputmode="decimal" min="0" step="0.01" id="audible-price" name="audible-price" value="14.95" aria-label="Audible Premium Plus price per month"></span></div>
+              <div class="field"><label class="check" for="ku"><input type="checkbox" id="ku" name="ku" checked>Kindle Unlimited</label><span class="money"><span aria-hidden="true">$</span><input type="number" inputmode="decimal" min="0" step="0.01" id="ku-price" name="ku-price" value="11.99" aria-label="Kindle Unlimited price per month"></span></div>
+            </fieldset>
+
+            <fieldset>
+              <legend>What you'd buy instead, each month</legend>
+              <div class="field"><label for="movies">Movies you'd buy</label><span class="count"><input type="number" inputmode="numeric" min="0" max="30" step="1" id="movies" name="movies" value="2"></span></div>
+              <div class="field"><label for="movie-price">Price per movie<small>Our estimate. Change it.</small></label><span class="money"><span aria-hidden="true">$</span><input type="number" inputmode="decimal" min="0" step="0.01" id="movie-price" name="movie-price" value="15.00"></span></div>
+              <div class="field"><label for="audiobooks">Audiobooks you'd buy</label><span class="count"><input type="number" inputmode="numeric" min="0" max="30" step="1" id="audiobooks" name="audiobooks" value="1"></span></div>
+              <div class="field"><label for="audiobook-price">Price per audiobook<small>Libro.fm membership</small></label><span class="money"><span aria-hidden="true">$</span><input type="number" inputmode="decimal" min="0" step="0.01" id="audiobook-price" name="audiobook-price" value="14.99"></span></div>
+              <div class="field"><label for="ebooks">Ebooks you'd buy</label><span class="count"><input type="number" inputmode="numeric" min="0" max="30" step="1" id="ebooks" name="ebooks" value="1"></span></div>
+              <div class="field"><label for="ebook-price">Price per ebook<small>Our estimate. Change it.</small></label><span class="money"><span aria-hidden="true">$</span><input type="number" inputmode="decimal" min="0" step="0.01" id="ebook-price" name="ebook-price" value="11.99"></span></div>
+              <div class="field"><label for="kept">Video services you'd keep<small>Each is priced at the average of the ones you pay for now</small></label><span class="count"><input type="number" inputmode="numeric" min="0" max="4" step="1" id="kept" name="kept" value="0"></span></div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Your setup</legend>
+              <div class="field" style="display:block">
+                <label for="years">Years</label>
+                <div class="range"><input type="range" min="1" max="50" step="1" id="years" name="years" value="40" aria-describedby="years-out"><output id="years-out" for="years" data-out="years">40 years</output></div>
+              </div>
+              <div class="field" style="display:block">
+                <span class="lbl" id="pc-q">Do you already have the PC?</span>
+                <div class="seg" role="radiogroup" aria-labelledby="pc-q">
+                  <label><input type="radio" name="have-pc" value="yes" checked> Yes: ~$1.60/mo power</label>
+                  <label><input type="radio" name="have-pc" value="no"> No: ~$6.60/mo</label>
+                </div>
+              </div>
+            </fieldset>
+            <div class="actions js-only"><button type="reset" class="btn ghost" data-calc-reset>Reset to defaults</button></div>
+          </form>
+        </div>
+
+        <div class="results reveal d1" aria-labelledby="results-h">
+          <h3 id="results-h" class="visually-hidden">Result</h3>
+          <p class="visually-hidden" aria-live="polite" data-out="live"></p>
+          <p class="result-big">Lifetime rent: <span class="n num" data-out="lifetimeRent">$52,286</span>.</p>
+          <p class="result-sub" data-out="kept">Kept at the end: only the audiobooks you got from Audible, and they play only in Audible’s apps and approved devices. Everything else: nothing.</p>
+          <p class="result-big own">Owning instead, you'd keep <span class="n num" data-out="libMovies">960</span> movies, <span class="n num" data-out="libAudiobooks">480</span> audiobooks and <span class="n num" data-out="libEbooks">480</span> ebooks.</p>
+
+          <div class="rows">
+            <div class="rowr"><div class="top"><span class="what">Movies &amp; shows</span><span class="tag ok" data-out="videoTag">Real saving: ~$39/mo</span></div><p data-out="videoMath">You pay $69.00/mo now. Owning: $30.00/mo in movies.</p></div>
+            <div class="rowr"><div class="top"><span class="what">Ebooks &amp; audiobooks</span><span class="tag warn" data-out="booksTag">Same price, but yours</span></div><p data-out="booksMath">Subscriptions: $26.94/mo. Buying: $26.98/mo, and the files are yours.</p></div>
+            <div class="rowr"><div class="top"><span class="what">Music</span><span class="tag info" data-out="musicTag">Cheaper, but not the same thing</span></div><p data-out="musicMath">1 album/month ≈ $9 vs $12.99/mo: cheaper, not equivalent. One album isn’t a whole catalog, so music is never counted in the net.</p></div>
+          </div>
+
+          <div class="net">
+            <p class="label" data-out="netLabel">Honest net: you’d spend about</p>
+            <p class="value"><span class="num" data-out="netMonthly">$37</span> <small data-out="netWord">less a month</small></p>
+            <p class="math">About <strong class="num" data-out="netLifetime">$17.9k</strong> <span data-out="netDir">less</span> over <span data-out-years>40 years</span>, rounded.</p>
+            <p class="math" data-out="netMath">Video $39.00 + books -$0.04 − server $1.60 = $37.36/mo, × 12 × 40. Music not counted.</p>
+          </div>
+
+          <ol class="footnotes">
+            <li>List prices, US, 2026; no inflation or future price increases included. Sources: <a href="https://variety.com/2026/tv/news/how-much-us-households-spend-streaming-video-deloitte-study-1236694151/" rel="noopener">Variety</a>, <a href="https://www.macrumors.com/2025/01/21/netflix-2025-price-increase/" rel="noopener">MacRumors</a>, <a href="https://stream-wiser.com/prices" rel="noopener">Stream-Wiser</a>, <a href="https://subbuddy.io/en/services/compare/audible-vs-kindle-unlimited" rel="noopener">SubBuddy</a>, <a href="https://www.idropnews.com/news/spotify-premium-price-hike-apple-music-switch/258387/" rel="noopener">iDrop News</a>.</li>
+            <li>Movie, ebook and hardware prices are our estimates. Change them. (No PC yet: ~$5/mo of the $6.60 is a ~$240 mini PC spread over 4 years.)</li>
+            <li>Streaming gives you a whole catalog; owning gives you only what you buy. This compares money, not choice.</li>
+            <li>Audible: audiobooks bought with credits or cash stay in your Audible library after you cancel, but they play only in Audible's apps and approved devices (<a href="https://help.audible.com/s/article/before-you-cancel-your-audible-membership" rel="noopener">Audible help</a>). Libro.fm gives you the files.</li>
+            <li>Electricity: 12 W around the clock ≈ 105 kWh/year at the EIA average residential price (18.27¢/kWh) ≈ $19/year (<a href="https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_6_a" rel="noopener">EIA, table 5.6.A</a>).</li>
+            <li>Buying a disc is real ownership. Copying it to a file may be illegal where you live (see <a href="#limits">What videoteca doesn't do</a>).</li>
+          </ol>
+          <p class="checked-note">Prices checked <span data-prices-checked>November 2026</span>.</p>
+          <div class="after"><a class="textlink" href="#where-to-buy">Where to buy DRM-free →</a></div>
+        </div>
+      </div>
+
+      <!-- Where to buy -->
+      <div id="where-to-buy" style="margin-top:72px;scroll-margin-top:72px">
+        <div class="reveal">
+          <h3 style="font-size:clamp(24px,3.4vw,32px);letter-spacing:-0.02em;margin-bottom:8px">Where to buy things you actually own</h3>
+          <p class="sub" style="margin-bottom:18px">DRM-free means the file is yours: it opens in any app, including videoteca, and it keeps working even if the store disappears. Here's where to find it.</p>
+          <!-- When real affiliate links exist, replace the paragraph below with the doc's text:
+               "Some links on this page are affiliate links. If you buy through them, videoteca may earn a
+               small commission at no extra cost to you. We only list stores that sell DRM-free files or
+               physical media, and we'd list them anyway. videoteca isn't affiliated with any of these stores." -->
+          <p class="disclosure">None of these links are affiliate links today. If we add affiliate links later, videoteca may earn a small commission at no extra cost to you, and we'll say so here. We only list stores that sell DRM-free files or physical media, and we'd list them anyway. videoteca isn't affiliated with any of these stores.</p>
+        </div>
+        <div class="stores">
+          <div class="card reveal">
+            <h3>Audiobooks</h3>
+            <ul>
+              <li><strong>Libro.fm.</strong> Every audiobook is a DRM-free MP3 or M4B you download from your account. Membership is $14.99/month, and part of each purchase supports an independent bookstore. <span class="src"><a href="https://libro.fm/guide" rel="noopener">Libro.fm guide</a> · <a href="https://subbuddy.io/en/services/compare/audible-vs-kindle-unlimited" rel="noopener">SubBuddy</a></span></li>
+            </ul>
+          </div>
+          <div class="card reveal d1">
+            <h3>Ebooks</h3>
+            <ul>
+              <li><strong>Kobo.</strong> Some books are sold DRM-free: look for "Download EPUB" (not "Adobe DRM EPUB") in your library. <span class="src"><a href="https://help.kobo.com/hc/en-us/articles/360019527954-Download-books-from-your-Kobo-account-to-export-to-another-device-or-app" rel="noopener">Kobo help</a></span></li>
+              <li><strong>Baen.</strong> Every ebook in its store is DRM-free, in every format. <span class="src"><a href="https://baen.com/t-drm" rel="noopener">Baen</a></span></li>
+              <li><strong>Smashwords</strong> (indie, DRM-free). <span class="src"><a href="https://www.imore.com/best-sites-finding-drm-free-digital-books" rel="noopener">iMore</a></span> <strong>Libreture</strong> lists hundreds of DRM-free shops. <span class="src"><a href="https://libreture.com/blog/new-drm-free-bookshops-january/" rel="noopener">Libreture</a></span></li>
+              <li><strong>Project Gutenberg</strong> (free, public domain). <span class="src"><a href="https://www.gutenberg.org/" rel="noopener">gutenberg.org</a></span></li>
+            </ul>
+          </div>
+          <div class="card reveal d2">
+            <h3>Music</h3>
+            <ul>
+              <li><strong>Bandcamp.</strong> Buy an album and download it as MP3, FLAC, ALAC and more. <span class="src"><a href="https://get.bandcamp.help/en/articles/15263234-in-which-formats-can-i-download-my-purchases" rel="noopener">Bandcamp help</a></span></li>
+            </ul>
+          </div>
+          <div class="card reveal d3">
+            <h3>Movies &amp; shows</h3>
+            <ul>
+              <li><strong>Discs (DVD/Blu-ray).</strong> The one copy nobody can take back. Watch it in a player. It's yours for as long as the disc lasts.</li>
+              <li><strong>DRM-free indie films:</strong> Vimeo On Demand (depends on the creator) and documentaries on GOG. <span class="src"><a href="https://www.tomshardware.com/news/gog.com-movies-drm-download-piracy,27555.html" rel="noopener">Tom's Hardware</a></span></li>
+              <li><strong>Open movies.</strong> The Blender open movies, like <cite>Big Buck Bunny</cite>, are free under Creative Commons. <span class="src"><a href="https://peach.blender.org/about" rel="noopener">Blender/Peach</a></span></li>
+              <li><strong>Your own videos.</strong> Weddings, birthdays, the kids' first steps. The most irreplaceable library you have.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. WHAT VIDEOTECA IS -->
+  <section id="features">
+    <div class="wrap">
+      <div class="reveal">
+        <p class="kicker">The product</p>
+        <h2>Owning shouldn't look like a folder of files.</h2>
+        <p class="sub">videoteca sets up three excellent open-source apps and tunes them so your library feels like a streaming service, not a hard drive.</p>
+      </div>
+      <div class="grid">
+        <div class="card reveal"><div class="icon"><svg aria-hidden="true"><use href="#i-film"/></svg></div><h3>Movies &amp; shows (Jellyfin)</h3><p>A streaming-style home screen, automatic collections by genre and theme, original-language metadata.</p></div>
+        <div class="card reveal d1"><div class="icon"><svg aria-hidden="true"><use href="#i-book"/></svg></div><h3>Bookflix (Calibre-Web, redesigned)</h3><p>Your ebooks in rows, with Hardcover ratings, sharp covers that fix themselves, and reading status that syncs.</p></div>
+        <div class="card reveal d2"><div class="icon"><svg aria-hidden="true"><use href="#i-head"/></svg></div><h3>Audiobooks (Audiobookshelf)</h3><p>Progress synced across your phone and computer, with a look that matches the rest.</p></div>
+        <div class="card reveal"><div class="icon"><svg aria-hidden="true"><use href="#i-tv"/></svg></div><h3>On your TV</h3><p>Works with Moonfin and the official Jellyfin apps on Samsung, LG, Android TV, phones and browsers.</p></div>
+        <div class="card reveal d1"><div class="icon"><svg aria-hidden="true"><use href="#i-list"/></svg></div><h3>Letterboxd export</h3><p>What you watch becomes a CSV ready to import.</p></div>
+        <div class="card reveal d2"><div class="icon"><svg aria-hidden="true"><use href="#i-shield"/></svg></div><h3>Nightly backups</h3><p>Your users, watch history and reading progress, backed up every night and checked automatically. (Settings, not your media files: keep a copy of those too.)</p></div>
+        <div class="card reveal"><div class="icon"><svg aria-hidden="true"><use href="#i-win"/></svg></div><h3>Made for Windows</h3><p>Scripts that prepare the PC: WSL2, Docker, a home-network-only firewall, and startup in the right order. Linux and macOS work too.</p></div>
+        <div class="card reveal d1"><div class="icon"><svg aria-hidden="true"><use href="#i-check"/></svg></div><h3>Checks before it breaks</h3><p>The installer validates your settings, paths and versions first, and tells you exactly what to fix.</p></div>
+      </div>
+      <div class="actions reveal" style="margin-top:32px">
+        <a class="btn primary" href="#install"><svg aria-hidden="true"><use href="#i-down"/></svg>Install videoteca</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. RUNS ON THE PC YOU ALREADY HAVE + BLOG TEASER -->
+  <section id="hardware" class="alt">
+    <div class="wrap two">
+      <div class="reveal">
+        <p class="kicker">No new hardware</p>
+        <h2>Runs on the PC in your closet.</h2>
+        <p class="sub">A small always-on PC uses about as much power as a light bulb: roughly <strong>$1.60 a month</strong> at the average US electricity price.</p>
+        <ul class="specs">
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Windows 11 with virtualization turned on (or Linux or macOS with Docker)</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>8 GB of RAM; 16 GB recommended</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A disk with room for your library</span></li>
+        </ul>
+        <p class="src">Estimate: 12 W × 24 h × 365 ≈ 105 kWh a year × 18.27¢/kWh, the US average residential price (<a href="https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_6_a" rel="noopener">EIA, table 5.6.A</a>) ≈ $19 a year. An old desktop usually draws more than a mini PC; a plug-in power meter tells you what yours costs.</p>
+      </div>
+      <a class="post-card reveal d1" href="blog/my-home-server-hardware.html">
+        <div class="art" aria-hidden="true">
+          <svg viewBox="0 0 320 160"><rect x="40" y="30" width="110" height="100" rx="12" fill="#312e81" stroke="#a78bfa" stroke-width="2"/><rect x="56" y="46" width="78" height="10" rx="3" fill="#a78bfa" opacity=".6"/><circle cx="66" cy="112" r="5" fill="#4ade9b"/><rect x="176" y="50" width="104" height="80" rx="10" fill="#0c4a6e" stroke="#7cb4ff" stroke-width="2"/><rect x="190" y="64" width="34" height="52" rx="4" fill="#1e3a8a"/><rect x="232" y="64" width="34" height="52" rx="4" fill="#1e3a8a"/><circle cx="207" cy="106" r="3" fill="#4ade9b"/><circle cx="249" cy="106" r="3" fill="#7cb4ff"/></svg>
+        </div>
+        <div class="body">
+          <div class="meta">From the blog</div>
+          <h3>The hardware behind my home server (and the cheaper ways to start)</h3>
+          <p>The old Windows PC in the closet, an old Mac, or a small quiet mini PC: the three paths, what each costs, and what broke along the way.</p>
+          <span class="more">Read the post →</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- 7. VIDEO GUIDE -->
+  <section id="videos">
+    <div class="wrap">
+      <div class="reveal">
+        <p class="kicker">Step by step</p>
+        <h2>The video guide</h2>
+        <p class="sub">A short series that takes you from a bare Windows PC to a finished home server. Every demo uses public-domain and Creative Commons content. Never used a terminal? Start here.</p>
+      </div>
+      <div class="videos" id="video-grid">
+        <noscript>
+          <ol class="noscript-list">
+            <li>I Turned My Old Windows PC Into a Private Streaming Service (coming soon)</li>
+            <li>Windows 11 Home Server in 10 Minutes (WSL2 + Docker) (coming soon)</li>
+            <li>One Command Installs Your Whole Media Server (coming soon)</li>
+            <li>Make Jellyfin Look Like a Real Streaming App (and Put It on Your TV) (coming soon)</li>
+            <li>Your Ebooks Deserve Better Than a Folder (coming soon)</li>
+            <li>The Home Server Backup Most People Get Wrong (coming soon)</li>
+          </ol>
+        </noscript>
+      </div>
+      <p class="shorts-note" id="shorts-note">Plus quick-tip Shorts: the TV that skipped a whole scene, and the server that "forgot" everything.</p>
+    </div>
+  </section>
+
+  <!-- 8. WHAT VIDEOTECA DOES NOT DO -->
+  <section id="limits" class="alt">
+    <div class="wrap">
+      <div class="reveal">
+        <p class="kicker">Honest limits</p>
+        <h2>What videoteca doesn't do.</h2>
+        <p class="sub">videoteca doesn't download movies, find torrents or remove DRM, and it never will. It organizes and plays what's already yours: DRM-free purchases, public-domain and Creative Commons works, your home videos, and backups of your own discs where your local law allows it. It's home-network-only by default. It's free software built on Jellyfin, Calibre-Web and Audiobookshelf, and it isn't affiliated with them.</p>
+      </div>
+      <div class="limits">
+        <div class="card reveal">
+          <h3>It doesn't</h3>
+          <ul class="no">
+            <li><svg aria-hidden="true"><use href="#i-x"/></svg>Download movies, shows or books</li>
+            <li><svg aria-hidden="true"><use href="#i-x"/></svg>Find torrents, or include any way to obtain content</li>
+            <li><svg aria-hidden="true"><use href="#i-x"/></svg>Remove DRM or copy protection</li>
+            <li><svg aria-hidden="true"><use href="#i-x"/></svg>Put your library on the internet by default</li>
+            <li><svg aria-hidden="true"><use href="#i-x"/></svg>Back up your media files (it backs up settings; keep your own copy of the files)</li>
+          </ul>
+        </div>
+        <div class="card reveal d1">
+          <h3>It does</h3>
+          <ul class="yes">
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Organize and play what's already yours</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Make it look like a streaming service, books included</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Stay on your home network, behind a private-network firewall rule</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Stay free and open source (GPL-3.0)</li>
+          </ul>
+        </div>
+      </div>
+      <p class="src reveal">In the US, breaking a disc's copy protection is illegal even when you own the disc (17 U.S.C. §1201; see the <a href="https://www.copyright.gov/1201/2018/faqs.html" rel="noopener">Copyright Office FAQ</a>). Rules differ by country. Details: <a data-link="legal" href="https://github.com/edentorres/videoteca/blob/main/docs/LEGAL.md">LEGAL.md</a>.</p>
+    </div>
+  </section>
+
+  <!-- 9. INSTALL (closing CTA) -->
+  <section id="install">
+    <div class="wrap narrow">
+      <div class="reveal">
+        <p class="kicker">Install</p>
+        <h2>Start your own library this weekend.</h2>
+        <p class="sub">One command. Free forever. The video guide walks you through every click. About 30 minutes on a fresh Windows 11 PC; on Linux and macOS, skip to step 3.</p>
+      </div>
+      <ol class="steps reveal">
+        <li><strong>Prepare Windows.</strong> Run the seven scripts in <code>windows/</code> as Administrator (WSL2, Docker Desktop, antivirus, power, firewall, autostart). Open Docker Desktop once to accept its terms.</li>
+        <li><strong>Get videoteca.</strong> In Ubuntu (WSL2): <code>git clone</code> the repository and <code>cd videoteca</code>.</li>
+        <li><strong>Run the installer.</strong> <code>./scripts/install.sh</code> asks a few questions, checks everything, starts the apps and prints their addresses.</li>
+        <li><strong>Sign in to each app</strong> and point it at your library folders. Add a Jellyfin API key to <code>.env</code> to turn on the automations.</li>
+      </ol>
+      <div class="terminal reveal" role="img" aria-label="Terminal showing a successful install">
         <div class="bar"><i></i><i></i><i></i></div>
 <pre><span class="p">$</span> ./scripts/install.sh
 <span class="dim">== 1/5: preflight ==</span>
@@ -131,63 +524,47 @@
   Calibre-Web      http://localhost:8083
   Audiobookshelf   http://localhost:13378</pre>
       </div>
-    </div>
-  </section>
-
-  <section id="features" class="alt">
-    <div class="wrap">
-      <h2>What you get</h2>
-      <p class="sub">Three excellent open-source apps, set up the way they should be, plus the fixes that usually cost a weekend of trial and error.</p>
-      <div class="grid">
-        <div class="card"><div class="icon">🎬</div><h3>Movies &amp; shows</h3><p>Jellyfin with a streaming-style look, original-language metadata, and collections that build themselves into rows on your home screen.</p></div>
-        <div class="card"><div class="icon">📺</div><h3>On your TV</h3><p>Works with Moonfin and the official Jellyfin apps on Samsung, LG, Android TV, phones and browsers.</p></div>
-        <div class="card"><div class="icon">📚</div><h3>Ebooks that look like an app</h3><p>A redesigned Calibre-Web: rows by genre, Hardcover ratings, sharp covers that fix themselves, read-status sync.</p></div>
-        <div class="card"><div class="icon">🎧</div><h3>Audiobooks that sync</h3><p>Audiobookshelf keeps your place across phone and laptop, down to the second.</p></div>
-        <div class="card"><div class="icon">🎞️</div><h3>Letterboxd export</h3><p>Movies you finish in Jellyfin land in a CSV ready to import into your Letterboxd diary.</p></div>
-        <div class="card"><div class="icon">💾</div><h3>Backups that restore</h3><p>Nightly, verified backups of every app's settings, users and history, using live database snapshots instead of risky file copies.</p></div>
-        <div class="card"><div class="icon">🪟</div><h3>Built for Windows</h3><p>Scripts set up WSL2, Docker, antivirus exclusions, power, a home-only firewall and a safe startup order.</p></div>
-        <div class="card"><div class="icon">✅</div><h3>Checks before it breaks</h3><p>The installer validates your settings, paths and versions first, and tells you exactly what to fix.</p></div>
+      <div class="closing reveal">
+        <div class="actions">
+          <a class="btn primary" data-link="setup" href="https://github.com/edentorres/videoteca/blob/main/docs/SETUP.md">Read the full setup guide</a>
+          <a class="btn ghost" href="#videos"><svg aria-hidden="true"><use href="#i-play"/></svg>Watch the video guide</a>
+        </div>
+        <p class="microcopy">Technical? <a data-link="repo" href="https://github.com/edentorres/videoteca">Star videoteca on GitHub</a>.</p>
       </div>
     </div>
   </section>
 
-  <section id="videos">
-    <div class="wrap">
-      <h2>The video guide</h2>
-      <p class="sub">A short series that takes you from a bare Windows PC to a finished home server. Every demo uses public-domain and Creative Commons content.</p>
-      <div class="videos" id="video-grid"></div>
-      <p class="shorts-note" id="shorts-note"></p>
-    </div>
-  </section>
-
-  <section id="install" class="alt">
-    <div class="wrap">
-      <h2>Install</h2>
-      <p class="sub">About 30 minutes on a fresh Windows 11 PC. Linux and macOS work too: skip to step 3.</p>
-      <ol class="steps">
-        <li><strong>Prepare Windows.</strong> Run the seven scripts in <code>windows/</code> as Administrator (WSL2, Docker Desktop, antivirus, power, firewall, autostart). Open Docker Desktop once to accept its terms.</li>
-        <li><strong>Get videoteca.</strong> In Ubuntu (WSL2): <code>git clone</code> the repository and <code>cd videoteca</code>.</li>
-        <li><strong>Run the installer.</strong> <code>./scripts/install.sh</code> asks a few questions, checks everything, starts the apps and prints their addresses.</li>
-        <li><strong>Sign in to each app</strong> and point it at your library folders. Add a Jellyfin API key to <code>.env</code> to turn on the automations.</li>
-      </ol>
-      <p style="margin-top:24px"><a class="btn" data-link="setup" href="#">Read the full setup guide →</a></p>
-    </div>
-  </section>
-
-  <section id="faq">
-    <div class="wrap">
-      <h2>FAQ</h2>
+  <!-- 10. FAQ -->
+  <section id="faq" class="alt">
+    <div class="wrap narrow">
+      <h2 class="reveal">FAQ</h2>
       <details class="legal" open>
         <summary>What content is this for?</summary>
-        <p>Media you already have the right to use: backups of discs you own (where your local law allows it), DRM-free purchases, home videos, public-domain and Creative Commons works. videoteca does not include, configure or explain any way to obtain content. See <a data-link="legal" href="#">LEGAL.md</a>.</p>
+        <p>Media you already have the right to use: DRM-free purchases, home videos, public-domain and Creative Commons works, and backups of discs you own where your local law allows it. videoteca does not include, configure or explain any way to obtain content. See <a data-link="legal" href="https://github.com/edentorres/videoteca/blob/main/docs/LEGAL.md">LEGAL.md</a>.</p>
+      </details>
+      <details>
+        <summary>Will owning save me money?</summary>
+        <p>On movies and shows, it can: dropping the services you barely use and buying the few you rewatch saves an estimated ~$34–39 a month for the average household (try <a href="#calculator">the calculator</a> with your numbers). On audiobooks and ebooks, no: owning costs about the same as renting, and the difference is that you keep the files. On music, one album a month is cheaper than a subscription, but it isn't the same thing.</p>
+      </details>
+      <details>
+        <summary>If I cancel Audible, do I lose my audiobooks?</summary>
+        <p>No. Audiobooks you bought with credits or cash stay in your Audible library after you cancel, but they play only in Audible's apps and approved devices (<a href="https://help.audible.com/s/article/before-you-cancel-your-audible-membership" rel="noopener">Audible help</a>). videoteca doesn't remove DRM, so those stay in Audible. DRM-free stores like Libro.fm give you the files.</p>
+      </details>
+      <details>
+        <summary>What about my DVDs and Blu-rays?</summary>
+        <p>Keep them, and watch them in a disc player: a disc is the one copy nobody can take back. videoteca doesn't copy discs or remove copy protection. In the US, breaking a disc's protection is illegal even when you own the disc (<a href="https://www.copyright.gov/1201/2018/faqs.html" rel="noopener">Copyright Office</a>), and rules differ by country.</p>
       </details>
       <details>
         <summary>What hardware do I need?</summary>
-        <p>A Windows 11 PC with virtualization enabled, 8 GB of RAM (16 GB recommended) and a disk for your library. An old office desktop or a small mini PC works well.</p>
+        <p>A Windows 11 PC with virtualization enabled, 8 GB of RAM (16 GB recommended) and a disk for your library. An old office desktop or a small mini PC works well. <a href="blog/my-home-server-hardware.html">The hardware post</a> walks through the options.</p>
       </details>
       <details>
         <summary>Does it cost anything?</summary>
-        <p>No. Everything is free and open source (GPL-3.0). If it saves you a weekend, you can support the project, or get it installed for you.</p>
+        <p>No. Everything is free and open source (GPL-3.0). You pay for the PC's electricity, and for whatever media you choose to buy.</p>
+      </details>
+      <details>
+        <summary>Why not just use Plex?</summary>
+        <p>Plex is good, and it has more polished apps on more TVs, zero setup and easy remote access. But Plex Pass costs $6.99/month, $69.99/year or $249.99 for life, and since April 29, 2025 streaming your own media outside your home requires it (<a href="https://9to5mac.com/2025/03/19/plex-price-increase-remote-streaming-changes/" rel="noopener">9to5Mac</a>). videoteca is free, and treats ebooks and audiobooks with the same care as video. It's home-network-only by default.</p>
       </details>
       <details>
         <summary>Is my library exposed to the internet?</summary>
@@ -201,16 +578,22 @@
   </section>
 </main>
 
-<footer>
+<footer class="site">
   <div class="wrap">
-    <span>videoteca · GPL-3.0 · not affiliated with Jellyfin, Calibre, Audiobookshelf, Letterboxd or Hardcover.</span>
-    <span><a data-link="repo" href="#">GitHub</a> · <a data-link="youtube" href="#">YouTube</a> · <a data-link="sponsor" href="#">Support</a></span>
+    <span>videoteca · free and open source (GPL-3.0) · not affiliated with Jellyfin, Calibre, Audiobookshelf, Letterboxd, Hardcover or any store or service named on this page.</span>
+    <nav aria-label="Footer">
+      <a href="blog/">Blog</a>
+      <a data-link="repo" href="https://github.com/edentorres/videoteca">GitHub</a>
+      <a data-link="youtube" href="#" hidden>YouTube</a>
+      <a data-link="sponsor" href="#" hidden>Saved you a weekend? Support videoteca</a>
+      <a data-link="install-service" href="#" hidden>Rather have someone set it up for you?</a>
+    </nav>
   </div>
 </footer>
 
 <!--
   EDIT HERE: links and videos. When a video goes live, paste its YouTube ID (the part after
-  "v=" in the URL) into "youtube". Empty = shows "Coming soon".
+  "v=" in the URL) into "youtube". Empty = shows "Coming soon". Empty links are hidden.
 -->
 <script type="application/json" id="site-data">
 {
@@ -219,7 +602,8 @@
     "setup": "https://github.com/edentorres/videoteca/blob/main/docs/SETUP.md",
     "legal": "https://github.com/edentorres/videoteca/blob/main/docs/LEGAL.md",
     "youtube": "",
-    "sponsor": ""
+    "sponsor": "",
+    "install-service": ""
   },
   "videos": [
     { "n": 1, "youtube": "", "title": "I Turned My Old Windows PC Into a Private Streaming Service", "blurb": "What a home media server is, what you'll have at the end, and what you need." },
@@ -236,62 +620,7 @@
   ]
 }
 </script>
-<script>
-(function () {
-  var data = JSON.parse(document.getElementById('site-data').textContent);
-  // links: hide any link whose URL is not set yet
-  document.querySelectorAll('[data-link]').forEach(function (a) {
-    var url = data.links[a.getAttribute('data-link')];
-    if (url) { a.href = url; a.rel = 'noopener'; } else { a.style.display = 'none'; }
-  });
-  var grid = document.getElementById('video-grid');
-  data.videos.forEach(function (v) {
-    var el = document.createElement('article');
-    el.className = 'video';
-    var thumb = document.createElement(v.youtube ? 'button' : 'div');
-    thumb.className = 'thumb' + (v.youtube ? '' : ' soon');
-    if (v.youtube) {
-      thumb.setAttribute('aria-label', 'Play: ' + v.title);
-      var img = document.createElement('img');
-      img.loading = 'lazy'; img.alt = '';
-      img.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(v.youtube) + '/hqdefault.jpg';
-      var play = document.createElement('span'); play.className = 'play';
-      thumb.append(img, play);
-      // privacy: nothing loads from YouTube until the visitor clicks
-      thumb.addEventListener('click', function () {
-        var f = document.createElement('iframe');
-        f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.youtube) + '?autoplay=1&rel=0';
-        f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true;
-        f.title = v.title;
-        thumb.replaceChildren(f);
-      }, { once: true });
-    } else {
-      var b = document.createElement('span'); b.className = 'badge'; b.textContent = 'Coming soon';
-      thumb.append(b);
-    }
-    var meta = document.createElement('div'); meta.className = 'meta';
-    meta.innerHTML = '<div class="ep"></div><h3></h3><p></p>';
-    meta.querySelector('.ep').textContent = 'Episode ' + v.n;
-    meta.querySelector('h3').textContent = v.title;
-    meta.querySelector('p').textContent = v.blurb;
-    el.append(thumb, meta);
-    grid.append(el);
-  });
-  var live = data.shorts.filter(function (s) { return s.youtube; });
-  var note = document.getElementById('shorts-note');
-  if (live.length) {
-    note.innerHTML = 'Quick tips as Shorts: ';
-    live.forEach(function (s, i) {
-      var a = document.createElement('a');
-      a.href = 'https://www.youtube.com/shorts/' + encodeURIComponent(s.youtube);
-      a.textContent = s.title; a.rel = 'noopener';
-      if (i) note.append(' · ');
-      note.append(a);
-    });
-  } else {
-    note.textContent = 'Plus quick-tip Shorts: the TV that skipped a whole scene, and the server that "forgot" everything.';
-  }
-})();
-</script>
+<script src="assets/calc.js"></script>
+<script src="assets/site.js"></script>
 </body>
 </html>

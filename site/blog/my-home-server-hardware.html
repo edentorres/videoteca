@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My home server hardware · videoteca</title>
+<meta name="description" content="You don't need to buy anything to start a home media server. The old Windows PC, an old Mac, or a small quiet mini PC: what each costs and what broke along the way.">
+<meta property="og:title" content="The hardware behind my home server (and the cheaper ways to start)">
+<meta property="og:description" content="The old Windows PC in the closet, an old Mac, or a small quiet mini PC: three ways to run videoteca.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://edentorres.github.io/videoteca/blog/my-home-server-hardware.html">
+<meta property="og:site_name" content="videoteca">
+<meta name="twitter:card" content="summary">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23111827'/><path d='M24 18l22 14-22 14z' fill='%23a78bfa'/></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+<script>
+  document.documentElement.classList.add('js');
+  setTimeout(function () { if (!window.__videoteca) document.documentElement.classList.remove('js'); }, 2500);
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="videoteca home">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1b1730"/><path d="M24 18l22 14-22 14z" fill="#a78bfa"/></svg>
+      videoteca
+    </a>
+    <nav class="links" aria-label="Main">
+      <a class="wide" href="../#bill">Why own</a>
+      <a class="wide" href="../#calculator">Calculator</a>
+      <a class="wide" href="../#videos">Video guide</a>
+      <a href="./" aria-current="page">Blog</a>
+      <a class="cta" href="../#install">Install</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <article>
+    <header class="post-head">
+      <div class="wrap narrow">
+        <a class="back" href="./">← All posts</a>
+        <h1>The hardware behind my home server (and the cheaper ways to start)</h1>
+        <p class="meta">By the founder of videoteca · Hardware</p>
+      </div>
+    </header>
+    <div class="wrap narrow prose">
+      <p>You don't need to buy anything to start. I didn't. This is the path I took, what I run today, and the three ways I'd recommend depending on what's already in your house.</p>
+
+      <h2>Path 1: the old Windows PC in the closet (cost: $0)</h2>
+      <p>If it runs Windows 11 and has 8 GB of RAM, it can run videoteca. 16 GB is more comfortable. This is the path the <a href="../#videos">video guide</a> follows.</p>
+      <ul>
+        <li><strong>Good:</strong> free, and probably faster than you think. A home server spends most of its life idle, waiting for someone to press play.</li>
+        <li><strong>Watch out for:</strong> power. An old desktop left on 24/7 usually draws noticeably more than a mini PC. A cheap plug-in power meter tells you exactly what yours costs a year.</li>
+        <li><strong>Disks:</strong> any internal or USB disk works to start. Plug it in, point videoteca at it.</li>
+      </ul>
+
+      <h2>Path 2: an old Mac (cost: $0)</h2>
+      <p>videoteca actually started on a Mac, with the library on an external drive. Two things I learned the hard way:</p>
+      <ul>
+        <li><strong>macOS is forgiving where Linux isn't.</strong> Its file system ignores upper/lower case by default, so a path written as <code>Movies</code> worked on the Mac and broke everywhere else. videoteca now reads every library path from settings instead of guessing.</li>
+        <li><strong>External drives and sleep don't mix.</strong> A server disk has to stay mounted 24/7. Disks that disconnect, or come back "dirty", cause problems that look like data loss.</li>
+      </ul>
+      <p>Docker Desktop only supports the current macOS and the two versions before it (<a href="https://docs.docker.com/desktop/setup/install/mac-install/" rel="noopener">Docker docs</a>), so a very old Mac may not qualify. Honest note: I now run videoteca on Windows; the Mac install is supported but not yet tested end to end. If you try it, tell me how it goes.</p>
+
+      <h2>Path 3: what I run today (a small, quiet, cheap-to-run box)</h2>
+      <p>Today everything runs on a mini PC built for this:</p>
+      <div class="table-scroll" role="region" aria-label="Hardware list" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Part</th><th scope="col">What I use</th><th scope="col">Price (US, 2026 listings)</th></tr></thead>
+          <tbody>
+            <tr><td>Mini PC</td><td>Beelink ME Pro, Intel N150, 16 GB RAM, 1 TB SSD, two 3.5" drive bays</td><td>about $529–559 for this config (<a href="https://hothardware.com/reviews/beelink-me-pro-nas-with-wd-red-22tb-hdd" rel="noopener">HotHardware</a>, <a href="https://nascompares.com/review/beelink-me-pro-nas-review/amp/" rel="noopener">NAS Compares</a>)</td></tr>
+            <tr><td>Library disk</td><td>WD Red Plus 12 TB (NAS drive)</td><td>roughly $300–460 depending on store and week (<a href="https://www.staples.com/western-digital-red-plus-12tb-3-5-sata-iii-internal-hard-drive-wd120efgx/product_IM1SQ3162" rel="noopener">Staples</a>)</td></tr>
+            <tr><td>Library disk</td><td>Seagate IronWolf Pro 12 TB (NAS drive)</td><td>roughly $300–460 (<a href="https://www.bestbuy.com/product/seagate-ironwolf-pro-12tb-internal-hard-drive-with-rescue-data-recovery-services/J37C5H5GJQ" rel="noopener">Best Buy</a>)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="src">Store links are plain links, not affiliate links. videoteca isn't affiliated with any of these brands or stores.</p>
+      <p>Why this kind of box:</p>
+      <ul>
+        <li><strong>It sips power.</strong> Intel N100/N150-class mini PCs idle around 10–12 W (<a href="https://servethehome.com/fanless-intel-n100-firewall-and-virtualization-appliance-review/4" rel="noopener">ServeTheHome</a>), about $20 a year of electricity at US prices, before the disks.</li>
+        <li><strong>The disks live inside.</strong> No USB drives to unplug by accident.</li>
+        <li><strong>NAS drives</strong> are made to spin all day.</li>
+        <li><strong>You don't need all this on day one.</strong> One disk is enough to start; the second bay is there when your library grows.</li>
+      </ul>
+
+      <!-- FOUNDER: add your own lines here, e.g. when you bought each part, what you paid,
+           and why you picked two different drive brands. Don't publish invented details. -->
+
+      <h2>What broke along the way (so it doesn't break for you)</h2>
+      <p>Every one of these happened to me, and videoteca now handles each one:</p>
+      <ul>
+        <li><strong>The server "forgot everything" after a reboot.</strong> On Windows, Docker sometimes started before Linux (WSL2) was ready and showed the apps empty. Nothing was lost. videoteca now starts things in the right order.</li>
+        <li><strong>Everything said "healthy" but no page would open.</strong> Docker Desktop's port forwarding broke after a restart. The autostart script now detects it and fixes it.</li>
+        <li><strong>Backups that look fine aren't always fine.</strong> Copying a database while an app is using it can produce a broken copy. videoteca's backups use the database's own backup method and check every copy.</li>
+      </ul>
+
+      <h2>Which path should you take?</h2>
+      <ul>
+        <li><strong>Have an old PC?</strong> Start there. Free.</li>
+        <li><strong>Only a Mac?</strong> Try it, and expect to be an early tester.</li>
+        <li><strong>Want it quiet, small and always on?</strong> A mini PC with drive bays.</li>
+      </ul>
+      <div class="callout">
+        <p>Either way, the software is the same and it's free.</p>
+        <div class="actions" style="margin-top:14px">
+          <a class="btn primary" href="../#install">Install videoteca</a>
+          <a class="btn ghost" href="https://github.com/edentorres/videoteca" rel="noopener">See it on GitHub</a>
+        </div>
+      </div>
+    </div>
+  </article>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>videoteca · free and open source (GPL-3.0) · not affiliated with any brand, store or service named here.</span>
+    <nav aria-label="Footer"><a href="../">Home</a> <a href="./">Blog</a> <a href="https://github.com/edentorres/videoteca" rel="noopener">GitHub</a></nav>
+  </div>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
