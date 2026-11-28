@@ -302,10 +302,11 @@
     // form state (hidden service list etc.) must be right even before the panel is seen
     $('#svc-list').hidden = f('video-mode').value !== 'pick';
   }
-  // ---- Install: OS tabs (picks your OS; arrow keys move between tabs)
-  var tabsRoot = $("[data-os-tabs]");
-  if (tabsRoot) {
-    var tabs = $$("[role=tab]", tabsRoot);
+  // ---- Tabs (install: one per OS, picks yours; tour: one per app). Without JS every
+  // panel shows. Arrow keys / Home / End move between tabs.
+  function initTabs(root, firstId) {
+    var tabs = $$("[role=tab]", root);
+    if (!tabs.length) return;
     var select = function (tab, focus) {
       tabs.forEach(function (t) {
         var on = t === tab;
@@ -315,11 +316,9 @@
       });
       if (focus) tab.focus();
     };
-    var ua = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || "";
-    var guess = /mac/i.test(ua) ? "tab-mac" : (/linux|x11/i.test(ua) && !/android/i.test(navigator.userAgent) ? "tab-linux" : "tab-win");
-    tabsRoot.classList.add("js-tabs");
-    $("[role=tablist]", tabsRoot).hidden = false;
-    select(doc.getElementById(guess));
+    root.classList.add("js-tabs");
+    $("[role=tablist]", root).hidden = false;
+    select(doc.getElementById(firstId) || tabs[0]);
     tabs.forEach(function (t, i) {
       t.addEventListener("click", function () { select(t); });
       t.addEventListener("keydown", function (e) {
@@ -330,4 +329,10 @@
       });
     });
   }
+  var osRoot = $("[data-os-tabs]");
+  if (osRoot) {
+    var ua = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || "";
+    initTabs(osRoot, /mac/i.test(ua) ? "tab-mac" : (/linux|x11/i.test(ua) && !/android/i.test(navigator.userAgent) ? "tab-linux" : "tab-win"));
+  }
+  $$("[data-tabs]").forEach(function (root) { initTabs(root); });
 })();

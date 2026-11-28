@@ -141,7 +141,9 @@ def sync_branding(css: str) -> None:
         log("ok    branding: CustomCss ya tiene el tema")
         return
     branding["CustomCss"] = css
-    post("/Branding/Configuration", branding, "branding: CustomCss con el tema (pantalla de login)")
+    # Reading is /Branding/Configuration; writing is the named config endpoint (Jellyfin
+    # 10.11 answers 405 to a POST on the read path).
+    post("/System/Configuration/branding", branding, "branding: CustomCss con el tema (pantalla de login)")
 
 
 def sync_user_display_prefs(css: str) -> None:

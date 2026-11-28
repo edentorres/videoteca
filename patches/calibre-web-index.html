@@ -15,7 +15,7 @@
   <section class="bookflix-hero" style="--hero-cover: url('/cover/{{hero.id}}/lg?c={{ hero|last_modified }}')">
     <div class="bookflix-hero-bg"></div>
     <div class="bookflix-hero-content">
-      <div class="bookflix-hero-label">{{ 'TU PRÓXIMA LECTURA' if ns.hero is not none else 'DE TU BIBLIOTECA' }}</div>
+      <div class="bookflix-hero-label">{{ 'UP NEXT FOR YOU' if ns.hero is not none else 'FROM YOUR LIBRARY' }}</div>
       <h1 class="bookflix-hero-title">{{hero.title}}</h1>
       <div class="bookflix-hero-author">
         {% for a in hero.authors %}{{a.name.replace('|',',')|shortentitle(40)}}{% if not loop.last %} &amp; {% endif %}{% endfor %}
@@ -27,13 +27,13 @@
         <a class="bookflix-btn bookflix-btn-primary"
            href="{{url_for('web.show_book', book_id=hero.id)}}"
            data-toggle="modal" data-target="#bookDetailsModal" data-remote="false">
-          ▶ Ver detalles
+          ▶ See details
         </a>
         {% if current_user.is_authenticated and not current_user.is_anonymous %}
         {# Toggles via Calibre-Web's own /ajax/toggleread (bookflix.js initHeroRead) #}
         <button type="button" class="bookflix-btn bookflix-btn-secondary" id="bookflix-hero-read"
                 data-book-id="{{hero.id}}" data-read="{{ 'true' if ns.hero is none else 'false' }}">
-          {{ '✓ Leído' if ns.hero is none else '✓ Ya lo leí' }}
+          {{ '✓ Read' if ns.hero is none else '✓ I read it' }}
         </button>
         {% endif %}
       </div>
@@ -44,16 +44,16 @@
 {# ── Read-progress stat — JS-populated from /library/read-progress ── #}
 <section class="bookflix-stats-strip" id="bookflix-read-progress">
   <div class="bookflix-stats-bar"><div class="bookflix-stats-fill" id="bookflix-read-progress-fill"></div></div>
-  <div class="bookflix-stats-text" id="bookflix-read-progress-text">Calculando progreso de lectura…</div>
+  <div class="bookflix-stats-text" id="bookflix-read-progress-text">Working out your reading progress…</div>
   {# Read-status sync — POSTs to /library/read-sync/* (patches/calibre-web-read-sync.py) #}
   {% if current_user.is_authenticated and not current_user.is_anonymous %}
   <div class="bookflix-read-sync" id="bookflix-read-sync">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <button type="button" class="bookflix-read-sync-btn" data-read-sync="hardcover"
-            title="Marca como leídos los libros de tu estante Read de Hardcover">↻ Sincronizar Hardcover</button>
+            title="Marks the books on your Hardcover Read shelf as read">↻ Sync Hardcover</button>
     <label class="bookflix-read-sync-btn"
-           title="Subí el CSV de Goodreads (My Books → Import and export → Export Library)">
-      ⇪ Importar CSV de Goodreads
+           title="Upload your Goodreads CSV (My Books → Import and export → Export Library)">
+      ⇪ Import Goodreads CSV
       <input type="file" accept=".csv,text/csv" data-read-sync="goodreads" hidden>
     </label>
     <span class="bookflix-read-sync-status" id="bookflix-read-sync-status" role="status"></span>
@@ -64,21 +64,21 @@
 {# ── Row 1: "LO QUE SIGUE" — JS-populated (timestamp desc, unread only) ── #}
 <section class="bookflix-row" data-row-source="ajax" data-sort="timestamp" data-order="desc" data-limit="20" data-unread="true">
   <header class="bookflix-row-head">
-    <h2>LO QUE SIGUE</h2>
-    <a class="bookflix-row-more" href="{{url_for('web.books_list', data='newest', sort_param='new')}}">Ver todo ›</a>
+    <h2>UP NEXT</h2>
+    <a class="bookflix-row-more" href="{{url_for('web.books_list', data='newest', sort_param='new')}}">See all ›</a>
   </header>
   <div class="bookflix-row-track-wrap">
-    <button class="bookflix-row-arrow bookflix-row-arrow-left" aria-label="anterior">‹</button>
+    <button class="bookflix-row-arrow bookflix-row-arrow-left" aria-label="previous">‹</button>
     <div class="bookflix-row-track" data-row-track></div>
-    <button class="bookflix-row-arrow bookflix-row-arrow-right" aria-label="siguiente">›</button>
+    <button class="bookflix-row-arrow bookflix-row-arrow-right" aria-label="next">›</button>
   </div>
 </section>
 
 {# ── Row 2: "COLECCIONES" — JS-populated from series ── #}
 <section class="bookflix-row bookflix-row-collections" data-row-source="series" data-limit="10">
   <header class="bookflix-row-head">
-    <h2>COLECCIONES</h2>
-    <a class="bookflix-row-more" href="{{url_for('web.series_list')}}">Ver todo ›</a>
+    <h2>COLLECTIONS</h2>
+    <a class="bookflix-row-more" href="{{url_for('web.series_list')}}">See all ›</a>
   </header>
   <div class="bookflix-row-track-wrap">
     <button class="bookflix-row-arrow bookflix-row-arrow-left">‹</button>
@@ -91,8 +91,8 @@
 {% if entries %}
 <section class="bookflix-row">
   <header class="bookflix-row-head">
-    <h2>AÑADIDOS RECIENTEMENTE</h2>
-    <a class="bookflix-row-more" href="{{url_for('web.books_list', data='newest', sort_param='new')}}">Ver todo ›</a>
+    <h2>RECENTLY ADDED</h2>
+    <a class="bookflix-row-more" href="{{url_for('web.books_list', data='newest', sort_param='new')}}">See all ›</a>
   </header>
   <div class="bookflix-row-track-wrap">
     <button class="bookflix-row-arrow bookflix-row-arrow-left">‹</button>
@@ -122,12 +122,12 @@
 {# ── Row 3b: "MEJOR VALORADOS" — JS-populated from Hardcover rating sync ── #}
 <section class="bookflix-row" data-row-source="hardcover-top" data-limit="20">
   <header class="bookflix-row-head">
-    <h2>MEJOR VALORADOS EN HARDCOVER</h2>
+    <h2>TOP RATED ON HARDCOVER</h2>
   </header>
   <div class="bookflix-row-track-wrap">
-    <button class="bookflix-row-arrow bookflix-row-arrow-left" aria-label="anterior">‹</button>
+    <button class="bookflix-row-arrow bookflix-row-arrow-left" aria-label="previous">‹</button>
     <div class="bookflix-row-track" data-row-track></div>
-    <button class="bookflix-row-arrow bookflix-row-arrow-right" aria-label="siguiente">›</button>
+    <button class="bookflix-row-arrow bookflix-row-arrow-right" aria-label="next">›</button>
   </div>
 </section>
 
@@ -139,8 +139,8 @@
 {# ── Row 4: "PARA DESCUBRIR" — JS-populated (shuffled, unread only) ── #}
 <section class="bookflix-row" data-row-source="ajax" data-sort="id" data-order="asc" data-limit="20" data-shuffle="true" data-unread="true">
   <header class="bookflix-row-head">
-    <h2>PARA DESCUBRIR</h2>
-    <a class="bookflix-row-more" href="{{url_for('web.books_list', data='newest', sort_param='new')}}">Ver todo ›</a>
+    <h2>TO DISCOVER</h2>
+    <a class="bookflix-row-more" href="{{url_for('web.books_list', data='newest', sort_param='new')}}">See all ›</a>
   </header>
   <div class="bookflix-row-track-wrap">
     <button class="bookflix-row-arrow bookflix-row-arrow-left">‹</button>
@@ -160,13 +160,13 @@
 {# ── Browse / "Mi biblioteca" grid view ── #}
 <section class="bookflix-library">
   <header class="bookflix-library-head">
-    <h2>{% if page == 'newest' or not title %}Mi biblioteca{% else %}{{ title }}{% endif %}</h2>
-    {% if pagination %}<span class="bookflix-library-count">{{ pagination.total_count }} libros</span>{% endif %}
+    <h2>{% if page == 'newest' or not title %}My library{% else %}{{ title }}{% endif %}</h2>
+    {% if pagination %}<span class="bookflix-library-count">{{ pagination.total_count }} books</span>{% endif %}
     {% if page == 'newest' %}
-    <button type="button" class="bf-icon-btn bf-surprise" id="bf-surprise" title="Sorpréndeme: un libro al azar de lo que estás viendo" aria-label="Sorpréndeme">🎲</button>
+    <button type="button" class="bf-icon-btn bf-surprise" id="bf-surprise" title="Surprise me: a random book from what you're browsing" aria-label="Surprise me">🎲</button>
     {% endif %}
     <button type="button" class="bookflix-btn bookflix-copy-titles bf-icon-btn" id="bookflix-copy-titles"
-            title="Copiar los títulos de toda la biblioteca, uno por línea" aria-label="Copiar todos los títulos">
+            title="Copy every title in the library, one per line" aria-label="Copy all titles">
       <span class="glyphicon glyphicon-copy"></span>
     </button>
   </header>
@@ -184,15 +184,15 @@
     <div class="bookflix-library-grid bfx-skel-grid">{% for i in range(12) %}<div class="bfx-skel-card"><div class="bfx-skel-cover"></div><div class="bfx-skel-line"></div><div class="bfx-skel-line short"></div></div>{% endfor %}</div>
   </div>
   <nav class="bf-chips" aria-label="Ordenar">
-    {% for key, label in [('new', 'Recientes'), ('abc', 'A–Z'), ('authaz', 'Autor'), ('pubnew', 'Publicación')] %}
+    {% for key, label in [('new', 'Recent'), ('abc', 'A–Z'), ('authaz', 'Author'), ('pubnew', 'Published')] %}
       <a class="bf-chip {% if sp == key %}bf-chip-on{% endif %}" href="{{ url_for('web.books_list', data='newest', sort_param=key) }}">{{ label }}</a>
     {% endfor %}
     <button type="button" class="bf-chip bookflix-hide-read" id="bookflix-hide-read" aria-pressed="false"
-            title="Oculta los libros que ya leíste (se recuerda en este navegador)">Sin leer</button>
+            title="Hides books you've read (remembered in this browser)">Unread</button>
   </nav>
   {% else %}
   <nav class="bf-chips">
-    <button type="button" class="bf-chip bookflix-hide-read" id="bookflix-hide-read" aria-pressed="false">Sin leer</button>
+    <button type="button" class="bf-chip bookflix-hide-read" id="bookflix-hide-read" aria-pressed="false">Unread</button>
   </nav>
   {% endif %}
   <div class="bookflix-library-grid">
@@ -214,7 +214,7 @@
   </div>
   {# Infinite scroll sentinel — bookflix.js fetches the next page when it
      scrolls into view and hides the numbered pagination. #}
-  <div class="bookflix-library-sentinel" id="bookflix-library-sentinel" hidden>Cargando más libros…</div>
+  <div class="bookflix-library-sentinel" id="bookflix-library-sentinel" hidden>Loading more books…</div>
 </section>
 
 {# No "load-more" class here: main.js would otherwise wire its own

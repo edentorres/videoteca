@@ -378,3 +378,23 @@ footer.site a { color: var(--muted); }
 .os-panel code { overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: no-preference) { .js-tabs .os-panel:not([hidden]) { animation: osfade .25s ease; } }
 @keyframes osfade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* Real screenshots: hero (desktop + phone overlap) and the app tour */
+.screen img { display: block; width: 100%; height: auto; }
+.shot-stack { padding: 0 0 28px; }
+.shot-stack figcaption { padding-right: 30%; text-align: left; }
+.shot-stack .phone { position: absolute; right: -6px; bottom: 0; width: 26%; max-width: 150px; height: auto; border-radius: 18px; border: 3px solid #1b2032; box-shadow: var(--shadow); }
+@media (min-width: 960px) { .shot-stack .phone { right: -22px; } }
+.js .shot-stack .screen { animation: shotIn .9s cubic-bezier(.2,.7,.2,1) both; }
+.js .shot-stack .phone { animation: shotIn .9s .25s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes shotIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .js .shot-stack .screen, .js .shot-stack .phone { animation: none; } }
+
+.tour { margin: 8px 0 36px; }
+.tour-shots { display: grid; gap: 16px; align-items: end; grid-template-columns: 1fr; }
+@media (min-width: 720px) { .tour-shots { grid-template-columns: minmax(0, 1fr) minmax(0, 220px); } }
+.tour-shots img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); box-shadow: var(--shadow); background: #0b0e18; }
+.tour-shots .phone { border-radius: 20px; max-width: 260px; justify-self: center; }
+.tour-cap { color: var(--muted); margin: 4px 0 0; }
+.tour-cap strong { color: var(--text); }
+.credit-note { font-size: 13px; color: var(--faint); margin-top: 8px; }

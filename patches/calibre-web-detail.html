@@ -156,7 +156,7 @@
       {% if entry.reader_list and current_user.role_viewer() %}
         <a href="{{ url_for('web.read_book', book_id=entry.id, book_format=entry.reader_list[0]) }}"
            id="readbtn" target="_blank" class="bf-action-btn outline">
-          <span class="glyphicon glyphicon-book"></span> Leer
+          <span class="glyphicon glyphicon-book"></span> Read now
         </a>
       {% endif %}
     </div>{# /.bf-detail-actions #}
@@ -189,12 +189,12 @@
       {% if hc.pages > 0 %}
       <div class="bf-meta-box">
         <span class="bf-meta-icon glyphicon glyphicon-file"></span>
-        <span class="bf-meta-label">PÁGINAS</span>
+        <span class="bf-meta-label">PAGES</span>
         <span class="bf-meta-value">{{ hc.pages }}</span>
       </div>
       <div class="bf-meta-box">
         <span class="bf-meta-icon glyphicon glyphicon-time"></span>
-        <span class="bf-meta-label">LECTURA</span>
+        <span class="bf-meta-label">READING TIME</span>
         <span class="bf-meta-value">
           {% if hc_read_minutes >= 60 %}{{ (hc_read_minutes // 60) }} h {{ '%02d'|format(hc_read_minutes % 60) }} min
           {% else %}~{{ hc_read_minutes }} min{% endif %}
@@ -205,7 +205,7 @@
       {% if entry.data|length > 0 %}
       <div class="bf-meta-box">
         <span class="bf-meta-icon glyphicon glyphicon-book"></span>
-        <span class="bf-meta-label">FORMATO</span>
+        <span class="bf-meta-label">FORMAT</span>
         <span class="bf-meta-value">{{ entry.data|map(attribute='format')|join(', ') }}</span>
       </div>
       {% endif %}
@@ -229,7 +229,7 @@
       {% if entry.publishers|length > 0 %}
       <div class="bf-meta-box">
         <span class="bf-meta-icon glyphicon glyphicon-home"></span>
-        <span class="bf-meta-label">EDITORIAL</span>
+        <span class="bf-meta-label">PUBLISHER</span>
         <span class="bf-meta-value">{{ entry.publishers[0].name.split(',')[0]|trim }}</span>
       </div>
       {% endif %}
@@ -237,7 +237,7 @@
       {% if (entry.pubdate|string)[:10] != '0101-01-01' %}
       <div class="bf-meta-box">
         <span class="bf-meta-icon glyphicon glyphicon-calendar"></span>
-        <span class="bf-meta-label">PUBLICADO</span>
+        <span class="bf-meta-label">PUBLISHED</span>
         <span class="bf-meta-value">{{ entry.pubdate|formatdate }}</span>
       </div>
       {% endif %}

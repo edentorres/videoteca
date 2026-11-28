@@ -202,7 +202,7 @@ def _apply(source, user_id, items):
 def _hardcover_items():
     key = os.environ.get("HARDCOVER_API_KEY", "").strip()
     if not key:
-        raise RuntimeError("HARDCOVER_API_KEY no está configurada en calibre-web")
+        raise RuntimeError("HARDCOVER_API_KEY is not set for calibre-web")
     if not key.lower().startswith("bearer "):
         key = "Bearer " + key
     headers = {"Authorization": key, "Content-Type": "application/json",
@@ -291,7 +291,7 @@ query LibraryBooks($slugs: [String!], $ids: [Int!]) {
 def _hardcover_post(query, variables):
     key = os.environ.get("HARDCOVER_API_KEY", "").strip()
     if not key:
-        raise RuntimeError("HARDCOVER_API_KEY no está configurada en calibre-web")
+        raise RuntimeError("HARDCOVER_API_KEY is not set for calibre-web")
     if not key.lower().startswith("bearer "):
         key = "Bearer " + key
     resp = requests.post(HARDCOVER_URL, timeout=60, json={"query": query, "variables": variables},
@@ -421,7 +421,7 @@ def _recommend(user_id, rows_wanted, limit):
             if score >= MIN_SCORE:
                 shared = sorted(genres, key=lambda g: -idf.get("g:" + g, 0))[:3] \
                     + sorted(moods, key=lambda m: -idf.get("m:" + m, 0))[:2]
-                why = "Mismo autor" if same_author else "En común: " + ", ".join(shared)
+                why = "Same author" if same_author else "In common: " + ", ".join(shared)
                 scored.append((score, book, why))
         scored.sort(reverse=True)
         picked = scored[:limit]
@@ -511,9 +511,9 @@ def _start_background(_state):
 @user_login_required
 def sync_hardcover():
     if current_user.is_anonymous:
-        return jsonify({"error": "Iniciá sesión para sincronizar"}), 403
+        return jsonify({"error": "Log in to sync"}), 403
     if not _sync_lock.acquire(blocking=False):
-        return jsonify({"error": "Ya hay una sincronización en curso"}), 409
+        return jsonify({"error": "A sync is already running"}), 409
     try:
         return jsonify(_apply("hardcover", int(current_user.id), _hardcover_items()))
     except Exception as exc:
@@ -527,7 +527,7 @@ def sync_hardcover():
 @user_login_required
 def import_goodreads():
     if current_user.is_anonymous:
-        return jsonify({"error": "Iniciá sesión para importar"}), 403
+        return jsonify({"error": "Log in to import"}), 403
     upload = request.files.get("file")
     if not upload:
         return jsonify({"error": "Falta el archivo CSV"}), 400

@@ -6,7 +6,7 @@
     }
     var percent = d.percent || 0;
     fill.style.width = Math.min(100, percent) + '%';
-    text.textContent = percent + '% leído · ' + (d.read || 0) + ' de ' + (d.total || 0) + ' libros';
+    text.textContent = percent + '% read · ' + (d.read || 0) + ' of ' + (d.total || 0) + ' books';
   });/* bookflix.js — Calibre-Web Bookflix UI interactivity */
 'use strict';
 
@@ -195,7 +195,7 @@ function initInstantSearch() {
   function showRecent() {
     var list = recent();
     if (!list.length) { close(); return; }
-    sheet.innerHTML = '<div class="bf-ss-section">Búsquedas recientes</div><div class="bf-ss-chips">' +
+    sheet.innerHTML = '<div class="bf-ss-section">Recent searches</div><div class="bf-ss-chips">' +
       list.map(function (q) {
         return '<button type="button" class="bf-ss-chip bf-ss-recent">' + escHtml(q) + '</button>';
       }).join('') + '</div>';
@@ -232,7 +232,7 @@ function initInstantSearch() {
     }));
     if (chips.length) html += '<div class="bf-ss-chips">' + chips.join('') + '</div>';
     if (d.books && d.books.length) {
-      html += '<div class="bf-ss-section">' + d.total + (d.total === 1 ? ' libro' : ' libros') + '</div>' +
+      html += '<div class="bf-ss-section">' + d.total + (d.total === 1 ? ' book' : ' books') + '</div>' +
         '<div class="bf-ss-grid">' + d.books.map(function (b, i) {
           var authors = (b.authors || []).map(function (a) { return a.name.replace(/\|/g, ','); }).join(' & ');
           var series = b.series ? '<span class="bf-ss-series">' + escHtml(b.series) +
@@ -244,11 +244,11 @@ function initInstantSearch() {
             '<span class="bf-ss-author">' + highlight(authors, q) + '</span>' + series + '</span></a>';
         }).join('') + '</div>';
       if (d.total > d.books.length) {
-        html += '<button type="button" class="bf-ss-all">Ver los ' + d.total + ' resultados ›</button>';
+        html += '<button type="button" class="bf-ss-all">See all ' + d.total + ' results ›</button>';
       }
     } else {
-      html += '<div class="bf-ss-empty">Nada en tu biblioteca para “' + escHtml(q) + '”.' +
-        '<br><small>Probá con el autor, la saga o una palabra del título.</small></div>';
+      html += '<div class="bf-ss-empty">Nothing in your library for “' + escHtml(q) + '”.' +
+        '<br><small>Try the author, the series or a word from the title.</small></div>';
     }
     sheet.innerHTML = html;
     initCoverFade(sheet);
@@ -345,12 +345,12 @@ function initDetailExtras() {
         var idx = 0;
         d.series.books.forEach(function (b, i) { if (b.id === d.series.current) idx = i; });
         var next = d.series.books[idx + 1];
-        var label = next ? 'SIGUE EN LA SAGA' : 'LA SAGA COMPLETA';
+        var label = next ? 'NEXT IN THE SERIES' : 'THE WHOLE SERIES';
         host.appendChild(relatedRow(label + ' · ' + d.series.name, '/series/stored/' + d.series.id,
           d.series.books, d.series.current));
       }
       (d.authors || []).forEach(function (a) {
-        host.appendChild(relatedRow('MÁS DE ' + a.name.toUpperCase(), '/author/stored/' + a.id, a.books));
+        host.appendChild(relatedRow('MORE BY ' + a.name.toUpperCase(), '/author/stored/' + a.id, a.books));
       });
       if (!host.children.length) return;
       wrap.parentNode.insertBefore(host, wrap.nextSibling);
@@ -368,11 +368,11 @@ function relatedRow(title, href, books, currentId) {
   section.className = 'bookflix-row bf-related-row';
   section.innerHTML =
     '<header class="bookflix-row-head"><h2>' + escHtml(title) + '</h2>' +
-    '<a class="bookflix-row-more" href="' + href + '">Ver todo ›</a></header>' +
+    '<a class="bookflix-row-more" href="' + href + '">See all ›</a></header>' +
     '<div class="bookflix-row-track-wrap">' +
-      '<button class="bookflix-row-arrow bookflix-row-arrow-left" aria-label="anterior">‹</button>' +
+      '<button class="bookflix-row-arrow bookflix-row-arrow-left" aria-label="previous">‹</button>' +
       '<div class="bookflix-row-track" data-row-track></div>' +
-      '<button class="bookflix-row-arrow bookflix-row-arrow-right" aria-label="siguiente">›</button>' +
+      '<button class="bookflix-row-arrow bookflix-row-arrow-right" aria-label="next">›</button>' +
     '</div>';
   var track = section.querySelector('[data-row-track]');
   books.forEach(function (b) {
@@ -569,14 +569,14 @@ function initCopyTitles() {
   btn.addEventListener('click', function () {
     if (titles) { finish(copyText(titles.join('\n')), titles.length); return; }
     btn.disabled = true;
-    btn.textContent = 'Cargando títulos…';
+    btn.textContent = 'Loading titles…';
     load.then(function (t) { finish(copyText(t.join('\n')), t.length); });
   });
 
   function finish(copied, n) {
     copied
-      .then(function () { flash('✓ ' + n + ' títulos copiados', 'is-done'); })
-      .catch(function () { flash('No se pudo copiar', 'is-error'); });
+      .then(function () { flash('✓ ' + n + ' titles copied', 'is-done'); })
+      .catch(function () { flash("Couldn't copy", 'is-error'); });
   }
 
   function flash(text, cls) {
@@ -640,10 +640,10 @@ function initSidebarStorage() {
     })
     .then(function (d) {
       if (fill) fill.style.width = Math.min(100, d.percent || 0) + '%';
-      if (txt)  txt.textContent  = (d.total || 0) + ' libros · ' + (d.read || 0) + ' leídos';
+      if (txt)  txt.textContent  = (d.total || 0) + ' books · ' + (d.read || 0) + ' read';
     })
     .catch(function () {
-      if (txt) txt.textContent = '— libros';
+      if (txt) txt.textContent = '— books';
     });
 }
 
@@ -662,7 +662,7 @@ function initReadSync() {
     if (busy) return;
     busy = true;
     box.classList.add('is-busy');
-    status.textContent = source === 'hardcover' ? 'Sincronizando con Hardcover…' : 'Importando CSV de Goodreads…';
+    status.textContent = source === 'hardcover' ? 'Syncing with Hardcover…' : 'Importing Goodreads CSV…';
     fetch('/library/read-sync/' + source, {
       method: 'POST',
       credentials: 'same-origin',
@@ -674,12 +674,12 @@ function initReadSync() {
       })
       .then(function (d) {
         if (d.error) throw new Error(d.error);
-        status.textContent = '✓ ' + d.matched + ' de ' + d.read_in_source + ' leídos están en tu biblioteca · ' +
-          d.newly_marked + ' nuevos';
+        status.textContent = '✓ ' + d.matched + ' of ' + d.read_in_source + ' read books are in your library · ' +
+          d.newly_marked + ' new';
         if (d.newly_marked > 0) setTimeout(function () { window.location.reload(); }, 1500);
       })
       .catch(function (err) {
-        status.textContent = 'No se pudo sincronizar: ' + err.message;
+        status.textContent = "Couldn't sync: " + err.message;
       })
       .then(function () {
         busy = false;
@@ -723,7 +723,7 @@ function initHeroRead() {
         if (!r.ok) throw new Error('toggleread ' + r.status);
         var read = btn.dataset.read !== 'true';
         btn.dataset.read = read ? 'true' : 'false';
-        btn.textContent = read ? '✓ Leído' : '✓ Ya lo leí';
+        btn.textContent = read ? '✓ Read' : '✓ I read it';
         btn.classList.toggle('is-done', read);
         initReadProgress();
         initSidebarStorage();
@@ -773,16 +773,16 @@ function loadBecauseRows() {
         if (!row.books || !row.books.length) return;
         var section = document.createElement('section');
         section.className = 'bookflix-row bookflix-row-because';
-        var stars = row.seed.rating ? ' <span class="bookflix-because-stars">· le diste ★ ' +
+        var stars = row.seed.rating ? ' <span class="bookflix-because-stars">· you gave it ★ ' +
           (+row.seed.rating).toFixed(1).replace('.0', '') + '</span>' : '';
         section.innerHTML =
           '<header class="bookflix-row-head">' +
-            '<h2>PORQUE LEÍSTE <em>' + escHtml(truncate(row.seed.title, 48)) + '</em>' + stars + '</h2>' +
+            '<h2>BECAUSE YOU READ <em>' + escHtml(truncate(row.seed.title, 48)) + '</em>' + stars + '</h2>' +
           '</header>' +
           '<div class="bookflix-row-track-wrap">' +
-            '<button class="bookflix-row-arrow bookflix-row-arrow-left" aria-label="anterior">‹</button>' +
+            '<button class="bookflix-row-arrow bookflix-row-arrow-left" aria-label="previous">‹</button>' +
             '<div class="bookflix-row-track" data-row-track></div>' +
-            '<button class="bookflix-row-arrow bookflix-row-arrow-right" aria-label="siguiente">›</button>' +
+            '<button class="bookflix-row-arrow bookflix-row-arrow-right" aria-label="next">›</button>' +
           '</div>';
         var track = section.querySelector('[data-row-track]');
         row.books.forEach(function (b) {
@@ -810,7 +810,7 @@ function initReadProgress() {
     }
     var percent = d.percent || 0;
     fill.style.width = Math.min(100, percent) + '%';
-    text.textContent = percent + '% leído · ' + (d.read || 0) + ' de ' + (d.total || 0) + ' libros';
+    text.textContent = percent + '% read · ' + (d.read || 0) + ' of ' + (d.total || 0) + ' books';
   });
 }
 
@@ -950,7 +950,7 @@ function makeSeriesCard(s) {
       '<img src="' + imgSrc + '" alt="' + escHtml(s.title) + '" loading="lazy">' +
       '<div class="bookflix-series-overlay">' +
         '<div class="bookflix-series-name">' + escHtml(s.title) + '</div>' +
-        (s.count ? '<div class="bookflix-series-count">' + s.count + ' libros</div>' : '') +
+        (s.count ? '<div class="bookflix-series-count">' + s.count + ' books</div>' : '') +
       '</div>' +
     '</div>';
   return a;
@@ -1043,7 +1043,7 @@ function truncate(s, n) {
 // "Tenemos el audiolibro": `audio` / `au` come from calibre-web-hardcover-ratings.py
 // (audiobook folder matched by author surname + title).
 function audioBadge(on) {
-  return on ? '<span class="bookflix-badge-audio" title="Audiolibro disponible" aria-label="Audiolibro disponible">' +
+  return on ? '<span class="bookflix-badge-audio" title="Audiobook available" aria-label="Audiobook available">' +
     '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h1a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1H5v-1a7 7 0 0 1 14 0v1h-2a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h1a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z"/></svg>' +
     '</span>' : '';
 }
@@ -1057,21 +1057,21 @@ function audioBadge(on) {
    reloads all land on the same view. Falls back to the server grid if the
    catalog can't be fetched. ── */
 var BF_GENRES = {
-  romance: 'Romance', thriller: 'Thriller', misterio: 'Misterio', literaria: 'Literaria',
-  juvenil: 'Juvenil', terror: 'Terror', lgbtq: 'LGBTQ+', fantasia: 'Fantasía',
-  scifi: 'Ciencia ficción', historica: 'Histórica', noficcion: 'No ficción', manualidades: 'Manualidades'
+  romance: 'Romance', thriller: 'Thriller', misterio: 'Mystery', literaria: 'Literary',
+  juvenil: 'Young adult', terror: 'Horror', lgbtq: 'LGBTQ+', fantasia: 'Fantasy',
+  scifi: 'Science fiction', historica: 'Historical', noficcion: 'Nonfiction', manualidades: 'Crafts'
 };
 var BF_MOODS = {
-  emotivo: ['😢', 'Emotivo'], tenso: ['😬', 'Tenso'], oscuro: ['🌑', 'Oscuro'],
-  divertido: ['😂', 'Divertido'], esperanzador: ['🌤️', 'Esperanzador'], reflexivo: ['💭', 'Reflexivo'],
-  intrigante: ['🔍', 'Intrigante'], relajante: ['🛋️', 'Relajante']
+  emotivo: ['😢', 'Moving'], tenso: ['😬', 'Tense'], oscuro: ['🌑', 'Dark'],
+  divertido: ['😂', 'Funny'], esperanzador: ['🌤️', 'Hopeful'], reflexivo: ['💭', 'Reflective'],
+  intrigante: ['🔍', 'Intriguing'], relajante: ['🛋️', 'Relaxing']
 };
 var BF_SORTS = [
-  ['new', 'Agregados recientemente'], ['top', 'Mejor valorados'], ['pop', 'Más populares'],
-  ['abc', 'Título A–Z'], ['aut', 'Autor A–Z'], ['short', 'Más cortos primero'], ['year', 'Publicación más reciente']
+  ['new', 'Recently added'], ['top', 'Top rated'], ['pop', 'Most popular'],
+  ['abc', 'Title A–Z'], ['aut', 'Author A–Z'], ['short', 'Shortest first'], ['year', 'Newest published']
 ];
-var BF_LEN = { corto: ['Cortos', 'menos de 250 pág.'], medio: ['Medianos', '250–450 pág.'], largo: ['Largos', 'más de 450 pág.'] };
-var BF_LANG = { eng: 'Inglés', spa: 'Español', otro: 'Otros' };
+var BF_LEN = { corto: ['Short', 'under 250 pages'], medio: ['Medium', '250–450 pages'], largo: ['Long', 'over 450 pages'] };
+var BF_LANG = { eng: 'English', spa: 'Spanish', otro: 'Other' };
 
 function initExplorer() {
   var root = document.getElementById('bf-explorer');
@@ -1200,20 +1200,20 @@ function initExplorer() {
     root.hidden = false;
     root.innerHTML =
       '<div class="bfx-bar">' +
-        '<button type="button" class="bf-chip bfx-filters-btn" data-open="filters"><span class="bfx-ico">☰</span> Filtros<span class="bfx-badge" hidden></span></button>' +
+        '<button type="button" class="bf-chip bfx-filters-btn" data-open="filters"><span class="bfx-ico">☰</span> Filters<span class="bfx-badge" hidden></span></button>' +
         '<button type="button" class="bf-chip bfx-sort-btn" data-open="sort"><span class="bfx-sort-label"></span> ▾</button>' +
         '<span class="bfx-sep"></span>' +
-        '<button type="button" class="bf-chip" data-quick="estado:sinleer">Sin leer</button>' +
-        '<button type="button" class="bf-chip" data-quick="saga:primeros">1º de saga</button>' +
-        '<button type="button" class="bf-chip" data-quick="len:corto">Cortos</button>' +
+        '<button type="button" class="bf-chip" data-quick="estado:sinleer">Unread</button>' +
+        '<button type="button" class="bf-chip" data-quick="saga:primeros">1st in series</button>' +
+        '<button type="button" class="bf-chip" data-quick="len:corto">Short</button>' +
         '<span class="bfx-genres"></span>' +
       '</div>' +
-      '<div class="bfx-moods"><span class="bfx-moods-label">¿Qué tenés ganas de sentir?</span><div class="bfx-moods-track"></div></div>' +
-      '<div class="bfx-summary"><span class="bfx-count"><b>0</b> libros</span><span class="bfx-active"></span>' +
-        '<button type="button" class="bfx-clear" hidden>Limpiar</button></div>' +
+      '<div class="bfx-moods"><span class="bfx-moods-label">What are you in the mood for?</span><div class="bfx-moods-track"></div></div>' +
+      '<div class="bfx-summary"><span class="bfx-count"><b>0</b> books</span><span class="bfx-active"></span>' +
+        '<button type="button" class="bfx-clear" hidden>Clear</button></div>' +
       '<div class="bookflix-library-grid bfx-grid" aria-live="polite"></div>' +
-      '<div class="bfx-empty" hidden><div class="bfx-empty-ico">📚</div><p>Ningún libro cumple todos estos filtros.</p>' +
-        '<button type="button" class="bookflix-btn bookflix-btn-primary bfx-clear2">Quitar filtros</button></div>' +
+      '<div class="bfx-empty" hidden><div class="bfx-empty-ico">📚</div><p>No book matches all these filters.</p>' +
+        '<button type="button" class="bookflix-btn bookflix-btn-primary bfx-clear2">Clear filters</button></div>' +
       '<div class="bfx-more" aria-hidden="true"></div>';
 
     root.addEventListener('click', onClick);
@@ -1294,7 +1294,7 @@ function initExplorer() {
     badge.hidden = !nActive; badge.textContent = nActive;
     root.querySelector('.bfx-filters-btn').classList.toggle('bf-chip-on', !!nActive);
     var sortName = BF_SORTS.filter(function (s) { return s[0] === st.sort; })[0] || BF_SORTS[0];
-    root.querySelector('.bfx-sort-label').textContent = st.sort === 'new' ? 'Recientes' : sortName[1].replace(' primero', '');
+    root.querySelector('.bfx-sort-label').textContent = st.sort === 'new' ? 'Recent' : sortName[1].replace(' first', '');
 
     root.querySelectorAll('[data-quick]').forEach(function (b) {
       var kv = b.dataset.quick.split(':');
@@ -1324,8 +1324,8 @@ function initExplorer() {
 
     // Active filters that live only in the sheet get removable pills.
     var pills = [];
-    if (st.estado === 'leido') pills.push(['estado', '', 'Leídos']);
-    if (st.saga === 'sueltos') pills.push(['saga', '', 'Sin saga']);
+    if (st.estado === 'leido') pills.push(['estado', '', 'Read']);
+    if (st.saga === 'sueltos') pills.push(['saga', '', 'Standalone']);
     if (st.len && st.len !== 'corto') pills.push(['len', '', BF_LEN[st.len][0]]);
     if (st.lang) pills.push(['lang', '', BF_LANG[st.lang]]);
     if (st.min) pills.push(['min', '', '★ ' + st.min + '+']);
@@ -1337,7 +1337,7 @@ function initExplorer() {
     tweenCount(root.querySelector('.bfx-count b'), list.length);
 
     var head = document.querySelector('.bookflix-library-head h2');
-    if (head) head.textContent = st.estado === 'leido' ? 'Leídos' : 'Mi biblioteca';
+    if (head) head.textContent = st.estado === 'leido' ? 'Read' : 'My library';
     // The Leídos tab points here (#estado=leido): reflect it in the tab bar.
     var tabs = document.querySelectorAll('.bookflix-tab');
     tabs.forEach(function (t) {
@@ -1360,7 +1360,7 @@ function initExplorer() {
   function card(b, i, first) {
     var meta = '';
     if (st.sort === 'top' || st.sort === 'pop') meta = b.r ? '★ ' + b.r.toFixed(1) + (st.sort === 'pop' ? ' · ' + fmtK(b.rc) : '') : '';
-    else if (st.sort === 'short') meta = b.p ? b.p + ' pág.' : '';
+    else if (st.sort === 'short') meta = b.p ? b.p + ' pp.' : '';
     else if (st.sort === 'year') meta = b.y || '';
     var badge = b.rd ? '<span class="bookflix-badge-read">✓</span>' : '';
     var series = b.s && b.i ? '<span class="bfx-sbadge">#' + (+b.i % 1 ? b.i : +b.i) + '</span>' : '';
@@ -1378,7 +1378,7 @@ function initExplorer() {
     // Each call owns a token: a stalled rAF (view transition, background tab)
     // that resumes late can never overwrite a newer or final value.
     var tok = el._bfTok = {};
-    el.parentNode.lastChild.textContent = to === 1 ? ' libro' : ' libros';
+    el.parentNode.lastChild.textContent = to === 1 ? ' book' : ' books';
     var from = parseInt(el.textContent, 10) || 0;
     clearTimeout(el._bfT);
     if (from === to) { el.textContent = to; return; }
@@ -1416,7 +1416,7 @@ function initExplorer() {
     var body = wrap.querySelector('.bfx-sheet-body');
 
     if (kind === 'sort') {
-      body.innerHTML = '<h3>Ordenar por</h3>' + BF_SORTS.map(function (s) {
+      body.innerHTML = '<h3>Sort by</h3>' + BF_SORTS.map(function (s) {
         return '<button type="button" class="bfx-opt' + (st.sort === s[0] ? ' on' : '') + '" data-sort="' + s[0] + '">' +
           s[1] + '<span class="bfx-check">✓</span></button>';
       }).join('');
@@ -1473,16 +1473,16 @@ function initExplorer() {
         }).join('') + '</div>';
       };
       body.innerHTML =
-        '<div class="bfx-sheet-head"><h3>Filtros</h3><button type="button" class="bfx-reset">Limpiar todo</button></div>' +
-        '<section><h4>Estado</h4>' + seg('estado', [['sinleer', 'Sin leer'], ['leido', 'Leídos']]) + '</section>' +
-        '<section><h4>Sagas</h4>' + seg('saga', [['primeros', 'Solo 1º tomo', 'y libros sueltos'], ['sueltos', 'Sin saga']]) + '</section>' +
-        '<section><h4>Género</h4>' + multi('g', BF_GENRES) + '</section>' +
+        '<div class="bfx-sheet-head"><h3>Filters</h3><button type="button" class="bfx-reset">Clear all</button></div>' +
+        '<section><h4>Status</h4>' + seg('estado', [['sinleer', 'Unread'], ['leido', 'Read']]) + '</section>' +
+        '<section><h4>Series</h4>' + seg('saga', [['primeros', 'First in series only', 'plus standalones'], ['sueltos', 'Standalone']]) + '</section>' +
+        '<section><h4>Genre</h4>' + multi('g', BF_GENRES) + '</section>' +
         '<section><h4>Mood</h4>' + multi('m', BF_MOODS, true) + '</section>' +
-        '<section><h4>Extensión</h4>' + seg('len', [['corto', BF_LEN.corto[0], BF_LEN.corto[1]], ['medio', BF_LEN.medio[0], BF_LEN.medio[1]], ['largo', BF_LEN.largo[0], BF_LEN.largo[1]]]) + '</section>' +
-        '<section><h4>Valoración en Hardcover</h4>' + seg('min', [['3.5', '★ 3.5+'], ['4', '★ 4+'], ['4.3', '★ 4.3+']]) + '</section>' +
-        '<section><h4>Idioma</h4>' + seg('lang', [['eng', 'Inglés'], ['spa', 'Español'], ['otro', 'Otros']]) + '</section>' +
+        '<section><h4>Length</h4>' + seg('len', [['corto', BF_LEN.corto[0], BF_LEN.corto[1]], ['medio', BF_LEN.medio[0], BF_LEN.medio[1]], ['largo', BF_LEN.largo[0], BF_LEN.largo[1]]]) + '</section>' +
+        '<section><h4>Hardcover rating</h4>' + seg('min', [['3.5', '★ 3.5+'], ['4', '★ 4+'], ['4.3', '★ 4.3+']]) + '</section>' +
+        '<section><h4>Language</h4>' + seg('lang', [['eng', 'English'], ['spa', 'Spanish'], ['otro', 'Other']]) + '</section>' +
         '<div class="bfx-sheet-foot"><button type="button" class="bookflix-btn bookflix-btn-primary bfx-apply"' + (n ? '' : ' disabled') + '>' +
-          (n ? 'Ver ' + n + (n === 1 ? ' libro' : ' libros') : 'Sin resultados') + '</button></div>';
+          (n ? 'Show ' + n + (n === 1 ? ' book' : ' books') : 'No results') + '</button></div>';
     }
   }
   function escClose(e) { if (e.key === 'Escape') closeSheet(); }
@@ -1522,21 +1522,21 @@ function initExplorer() {
     var w = document.createElement('div');
     w.className = 'bfx-spot';
     var why = [];
-    if (b.r) why.push('★ ' + b.r.toFixed(1) + (b.rc ? ' · ' + fmtK(b.rc) + ' votos' : ''));
-    if (b.p) why.push(b.p + ' páginas');
+    if (b.r) why.push('★ ' + b.r.toFixed(1) + (b.rc ? ' · ' + fmtK(b.rc) + ' ratings' : ''));
+    if (b.p) why.push(b.p + ' pages');
     if (b.s) why.push(escHtml(b.s) + (b.i ? ' #' + (+b.i % 1 ? b.i : +b.i) : ''));
     var tags = b.m.map(function (m) { return BF_MOODS[m] ? BF_MOODS[m][0] + ' ' + BF_MOODS[m][1] : ''; })
       .concat(b.g.map(function (g) { return BF_GENRES[g] || ''; })).filter(Boolean).slice(0, 4);
     w.innerHTML = '<div class="bfx-spot-bg" style="--bf-amb:url(&quot;/cover/' + b.id + '/sm?c=' + b.v + '&quot;)"></div>' +
       '<div class="bfx-spot-card">' +
-        '<div class="bfx-spot-kicker">🎲 Tu próxima lectura podría ser…</div>' +
+        '<div class="bfx-spot-kicker">🎲 Your next read could be…</div>' +
         '<img class="bfx-spot-cover" src="/cover/' + b.id + '/md?c=' + b.v + '" alt="">' +
         '<h3>' + escHtml(b.t) + '</h3><div class="bfx-spot-author">' + escHtml((b.a || []).join(' & ')) + '</div>' +
         (why.length ? '<div class="bfx-spot-why">' + why.join(' · ') + '</div>' : '') +
         (tags.length ? '<div class="bfx-spot-tags">' + tags.map(function (t) { return '<span>' + t + '</span>'; }).join('') + '</div>' : '') +
-        '<div class="bfx-spot-actions"><a class="bookflix-btn bookflix-btn-primary" href="/book/' + b.id + '">Ver libro</a>' +
-        '<button type="button" class="bookflix-btn bookflix-btn-secondary bfx-again">🎲 Otro</button></div>' +
-        '<button type="button" class="bfx-spot-x" aria-label="Cerrar">×</button>' +
+        '<div class="bfx-spot-actions"><a class="bookflix-btn bookflix-btn-primary" href="/book/' + b.id + '">See book</a>' +
+        '<button type="button" class="bookflix-btn bookflix-btn-secondary bfx-again">🎲 Another</button></div>' +
+        '<button type="button" class="bfx-spot-x" aria-label="Close">×</button>' +
       '</div>';
     document.body.appendChild(w);
     w.addEventListener('click', function (e) {

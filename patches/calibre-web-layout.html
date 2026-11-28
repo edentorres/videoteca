@@ -56,7 +56,7 @@
             <span class="bookflix-search-icon glyphicon glyphicon-search"></span>
             <label for="query" class="sr-only">{{_('Search')}}</label>
             <input type="text" class="form-control" id="query" name="query"
-                   placeholder="Buscar libros, autores, sagas…" value="{{searchterm}}">
+                   placeholder="Search books, authors, series…" value="{{searchterm}}">
             <span class="bookflix-search-kbd">⌘K</span>
           </div>
         </form>
@@ -82,7 +82,7 @@
                 <ul class="dropdown-menu profileDropli">
                   <li><a id="top_user" data-text="{{_('Account')}}" href="{{url_for('web.profile')}}"><span class="glyphicon glyphicon-user"></span> {{_('Perfil')}}</a></li>
                   {% if not current_user.is_anonymous %}
-                  <li><a id="logout" href="{{url_for('web.logout', next=(request.path + '?' + request.query_string.decode('utf-8')).rstrip('?'))}}"><span class="glyphicon glyphicon-log-out"></span> {{_('Cerrar sesión')}}</a></li>
+                  <li><a id="logout" href="{{url_for('web.logout', next=(request.path + '?' + request.query_string.decode('utf-8')).rstrip('?'))}}"><span class="glyphicon glyphicon-log-out"></span> {{_('Logout')}}</a></li>
                   {% endif %}
                 </ul>
               </li>
@@ -137,22 +137,22 @@
 
     {# ── Bottom tab bar (mobile only) — Netflix-style: Home / Library / Search / Account ── #}
     {% if current_user.is_authenticated or g.allow_anonymous %}
-    <nav class="bookflix-tabbar" id="bf-tabbar" aria-label="{{_('Navegación principal')}}">
+    <nav class="bookflix-tabbar" id="bf-tabbar" aria-label="{{_('Main navigation')}}">
       <a class="bookflix-tab {% if request.endpoint == 'web.index' %}bf-tab-active{% endif %}" href="{{ url_for('web.index') }}">
         <span class="glyphicon glyphicon-home"></span>
-        <span class="bookflix-tab-label">Inicio</span>
+        <span class="bookflix-tab-label">Home</span>
       </a>
       <a class="bookflix-tab {% if request.endpoint == 'web.books_list' and page != 'read' %}bf-tab-active{% endif %}" href="{{ url_for('web.books_list', data='newest', sort_param='new') }}">
         <span class="glyphicon glyphicon-book"></span>
-        <span class="bookflix-tab-label">Biblioteca</span>
+        <span class="bookflix-tab-label">Library</span>
       </a>
       <a class="bookflix-tab {% if page == 'search' %}bf-tab-active{% endif %}" href="{{ url_for('search.simple_search') }}">
         <span class="bookflix-tab-search-badge"><span class="glyphicon glyphicon-search"></span></span>
-        <span class="bookflix-tab-label">Buscar</span>
+        <span class="bookflix-tab-label">Search</span>
       </a>
       <a class="bookflix-tab {% if page == 'read' %}bf-tab-active{% endif %}" href="{{ url_for('web.books_list', data='newest', sort_param='new') }}#estado=leido">
         <span class="glyphicon glyphicon-ok"></span>
-        <span class="bookflix-tab-label">Leídos</span>
+        <span class="bookflix-tab-label">Read</span>
       </a>
     </nav>
     {% endif %}
@@ -203,19 +203,19 @@
               <li class="bookflix-nav-item {% if page == 'root' %}active{% endif %}">
                 <a href="{{ url_for('web.index') }}">
                   <span class="glyphicon glyphicon-home"></span>
-                  <span class="bf-label">Inicio</span>
+                  <span class="bf-label">Home</span>
                 </a>
               </li>
               <li class="bookflix-nav-item">
                 <a href="{{ url_for('web.books_list', data='newest', sort_param='new') }}">
                   <span class="glyphicon glyphicon-book"></span>
-                  <span class="bf-label">Mi biblioteca</span>
+                  <span class="bf-label">My library</span>
                 </a>
               </li>
               <li class="bookflix-nav-item {% if page == 'unread' %}active{% endif %}">
                 <a href="{{ url_for('web.books_list', data='unread', sort_param='new') }}">
                   <span class="glyphicon glyphicon-bookmark"></span>
-                  <span class="bf-label">No leídos</span>
+                  <span class="bf-label">Unread</span>
                 </a>
               </li>
               {%- set ns = namespace(serie_visible=false) -%}
@@ -228,7 +228,7 @@
               <li class="bookflix-nav-item">
                 <a href="{{ url_for('web.series_list') }}">
                   <span class="glyphicon glyphicon-list"></span>
-                  <span class="bf-label">Colecciones</span>
+                  <span class="bf-label">Collections</span>
                 </a>
               </li>
               {% endif %}
@@ -249,7 +249,7 @@
                     style="background-image:url('/cover/{{first.book_id if first else 0}}/sm')"></span>
                   <span class="bookflix-shelf-meta">
                     <span class="bookflix-shelf-name">{{shelf.name|shortentitle(24)}}</span>
-                    <span class="bookflix-shelf-count">{{shelf.books.all()|length}} libros</span>
+                    <span class="bookflix-shelf-count">{{shelf.books.all()|length}} books</span>
                   </span>
                 </a>
               </li>
@@ -258,7 +258,7 @@
               <li class="bookflix-nav-item bookflix-create-shelf">
                 <a href="{{url_for('shelf.create_shelf')}}">
                   <span class="glyphicon glyphicon-plus"></span>
-                  <span class="bf-label">{{_('Crear lista')}}</span>
+                  <span class="bf-label">{{_('Create a Shelf')}}</span>
                 </a>
               </li>
               {% endif %}
@@ -272,7 +272,7 @@
             <div class="bookflix-storage">
               <div class="bookflix-storage-bar"><div class="bookflix-storage-fill" id="bookflix-storage-fill"></div></div>
               <div class="bookflix-storage-text" id="bookflix-storage-text"
-                   title="Libros leídos sobre el total de la biblioteca">Cargando…</div>
+                   title="Books read out of the whole library">Loading…</div>
             </div>
             <div class="bookflix-footer-icons">
               {% if current_user.role_admin() %}
