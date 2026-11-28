@@ -1,0 +1,1929 @@
+/* ═══════════════════════════════════════════════════════════
+   Bookflix — Calibre-Web dark theme
+   Requires: CaliBlur theme enabled (config_theme=1)
+   ═══════════════════════════════════════════════════════════ */
+
+:root {
+  --bf-bg:          #111111;
+  --bf-bg-elev:     #181818;
+  --bf-bg-card:     #1c1c1c;
+  --bf-bg-input:    rgba(255,255,255,0.07);
+  --bf-red:         #e50914;
+  --bf-red-hover:   #f40612;
+  --bf-text:        #ffffff;
+  --bf-text-dim:    rgba(255,255,255,0.60);
+  --bf-text-faint:  rgba(255,255,255,0.36);
+  --bf-border:      rgba(255,255,255,0.07);
+  --bf-sidebar-w:   220px;
+  --bf-topbar-h:    58px;
+  --bf-card-w:      160px;
+  --bf-coll-w:      260px;
+  --bf-radius:      6px;
+  /* Bottom safe-area clearance for the mobile tab bar. */
+  --bf-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+/* iOS home-screen web app bug (seen on iOS 18.7, iPhone 420x912): the page
+   is drawn from the top of the screen but the layout viewport is screen
+   minus the status bar (inner 844 vs screen 912) and iOS paints nothing
+   below it -- the bottom 68pt are a dead strip that already covers the home
+   indicator. bookflix.js flags it with html.bf-pwa-short; the tab bar then
+   drops its safe-area padding, which would only float it further up.
+   Re-adding the home-screen icon is what actually clears the bug. */
+html.bf-pwa-short { --bf-safe-bottom: 0px; }
+
+/* ── Reset ──────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bf-bg) !important; }
+body, body.blur {
+  background: var(--bf-bg) !important;
+  color: var(--bf-text) !important;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif !important;
+  -webkit-font-smoothing: antialiased !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+}
+/* Kill the gray flash Safari/Chrome paint on every tap of a link/button —
+   the single most "it's a website" tell on an otherwise app-like UI —
+   and the double-tap-to-zoom delay on the same tappable elements. */
+a, button, .bookflix-card, .bookflix-tab, .bookflix-nav-item, .bf-action-btn, .bf-shelf-btn {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+body.read-frame { overflow: auto !important; }
+a { text-decoration: none !important; }
+
+/* Kill caliBlur background blur pseudo-elements */
+body:not(.blur):not(.login):not(.me):not(.author):not(.editbook):not(.upload):not(.shelfedit):not(.langlist):not(.authorlist):not(.serieslist):not(.catlist):not(.shelforder):not(.admin):not(.modal-open)>div.container-fluid>div.row-fluid>div.col-sm-10:after,
+.blur-wrapper:after,
+body>.container-fluid {
+  background: var(--bf-bg) !important;
+  background-image: none !important;
+}
+body:not(.read-frame) { background: var(--bf-bg) !important; }
+
+/* ── Top bar ────────────────────────────────────────────── */
+.bookflix-topbar {
+  position: fixed !important;
+  top: 0 !important;
+  left: var(--bf-sidebar-w) !important;
+  right: 0 !important;
+  height: var(--bf-topbar-h) !important;
+  min-height: var(--bf-topbar-h) !important;
+  /* No backdrop-filter here on purpose: on iOS standalone (home-screen) PWAs
+     it promotes this fixed element into its own compositing layer that
+     freezes the viewport/safe-area measurement it had at creation time,
+     which is what made the topbar/tabbar creep upward on scroll. Already
+     opaque enough that the blur wasn't adding much. */
+  background: #111111 !important; /* solid: see .bookflix-tabbar */
+  border-bottom: 1px solid var(--bf-border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  z-index: 999 !important;
+  margin: 0 !important;
+}
+.bookflix-topbar > .container-fluid {
+  height: var(--bf-topbar-h) !important;
+  display: flex !important;
+  align-items: center !important;
+  padding: 0 24px !important;
+}
+/* Hide caliBlur decorations in topbar */
+.bookflix-topbar .navbar-brand { display: none !important; }
+.bookflix-topbar .home-btn,
+.bookflix-topbar .plexBack { display: none !important; }
+
+/* Search — centered in top bar */
+.bookflix-search {
+  flex: 1 !important;
+  max-width: 520px !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  float: none !important;
+}
+.bookflix-search-wrap { position: relative; }
+.bookflix-search-wrap .form-control {
+  width: 100% !important;
+  height: 38px !important;
+  padding: 8px 56px 8px 40px !important;
+  background: var(--bf-bg-input) !important;
+  border: 1px solid transparent !important;
+  border-radius: 20px !important;
+  color: var(--bf-text) !important;
+  font-size: 13px !important;
+  transition: background .2s, border-color .2s !important;
+}
+.bookflix-search-wrap .form-control:focus {
+  background: rgba(255,255,255,0.11) !important;
+  border-color: rgba(255,255,255,0.16) !important;
+  box-shadow: none !important;
+}
+.bookflix-search-wrap .form-control::placeholder { color: var(--bf-text-faint) !important; }
+.bookflix-search-icon {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--bf-text-faint) !important; font-size: 12px !important; pointer-events: none;
+}
+.bookflix-search-kbd {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  font-size: 10px; padding: 2px 6px;
+  border: 1px solid var(--bf-border); border-radius: 4px;
+  color: var(--bf-text-faint); background: rgba(255,255,255,0.04);
+  pointer-events: none;
+}
+
+/* Right-side nav icons (tasks, admin, avatar) */
+#main-nav { display: flex !important; align-items: center !important; gap: 4px !important; }
+#main-nav > li > a,
+#main-nav > li > form { color: var(--bf-text-dim) !important; }
+#main-nav > li > a:hover { color: var(--bf-text) !important; background: transparent !important; }
+#main-nav > li > a .glyphicon { font-size: 14px !important; }
+.bf-topbar-avatar { display: flex !important; align-items: center !important; cursor: pointer; }
+.bf-avatar-circle {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--bf-red); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700;
+}
+.bf-avatar-name { color: var(--bf-text-dim) !important; font-size: 13px !important; margin-left: 8px; }
+
+/* Mobile-only sidebar entry point in the top bar (settings/logout/playlists
+   live in the sidebar; on desktop it's always visible so this stays hidden) */
+.bf-topbar-account-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  padding: 4px;
+  margin-left: 6px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+/* Dropdown */
+.dropdown-menu {
+  background: #1e1e1e !important;
+  border: 1px solid var(--bf-border) !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.7) !important;
+  border-radius: var(--bf-radius) !important;
+}
+.dropdown-menu > li > a { color: var(--bf-text-dim) !important; font-size: 13px !important; padding: 9px 16px !important; }
+.dropdown-menu > li > a:hover { color: var(--bf-text) !important; background: rgba(255,255,255,0.06) !important; }
+.dropdown-menu .divider { background: var(--bf-border) !important; }
+
+/* ── Sidebar ─────────────────────────────────────────────── */
+body > div.container-fluid > div.row-fluid > div.col-sm-2.bookflix-sidebar {
+  position: fixed !important;
+  top: 0 !important; left: 0 !important;
+  width: var(--bf-sidebar-w) !important;
+  height: 100vh !important;
+  background: #0d0d0d !important;
+  border-right: 1px solid var(--bf-border) !important;
+  padding: 0 !important;
+  overflow-y: auto !important; overflow-x: hidden !important;
+  z-index: 1000 !important;
+  display: flex !important; flex-direction: column !important;
+  scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.1) transparent;
+}
+body > div.container-fluid > div.row-fluid > div.col-sm-2.bookflix-sidebar::-webkit-scrollbar { width: 4px; }
+body > div.container-fluid > div.row-fluid > div.col-sm-2.bookflix-sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+.bookflix-logo {
+  display: flex !important; align-items: center !important; gap: 10px !important;
+  padding: 20px 20px 18px !important;
+  color: var(--bf-red) !important;
+  font-size: 20px !important; font-weight: 900 !important; letter-spacing: -0.5px !important;
+  border-bottom: 1px solid var(--bf-border);
+}
+.bookflix-logo-mark {
+  width: 28px; height: 28px; border-radius: 6px;
+  background: var(--bf-red); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 900; flex-shrink: 0;
+}
+.bookflix-logo-text { color: #fff !important; }
+
+/* Nav */
+nav.navigation { padding: 8px 0 !important; flex: 1 !important; }
+#scnd-nav { padding: 0 !important; margin: 0 !important; list-style: none !important; }
+
+.bookflix-nav-item > a {
+  display: flex !important; align-items: center !important; gap: 12px !important;
+  padding: 11px 20px !important;
+  color: var(--bf-text-dim) !important;
+  border-left: 3px solid transparent !important;
+  font-size: 13px !important; font-weight: 500 !important;
+  transition: color .15s, background .15s, border-color .15s !important;
+  border-radius: 0 !important;
+}
+.bookflix-nav-item > a:hover {
+  color: var(--bf-text) !important;
+  background: rgba(255,255,255,0.04) !important;
+}
+.bookflix-nav-item.active > a {
+  color: var(--bf-text) !important;
+  background: rgba(229,9,20,0.08) !important;
+  border-left-color: var(--bf-red) !important;
+}
+.bookflix-nav-item .glyphicon { font-size: 14px !important; opacity: 0.75; flex-shrink: 0; }
+.bookflix-nav-item.active .glyphicon { opacity: 1; color: var(--bf-red) !important; }
+.bf-label { flex: 1; }
+
+.bookflix-section-head {
+  padding: 20px 20px 6px !important; margin: 0 !important;
+  font-size: 10px !important; letter-spacing: 1.8px !important;
+  color: var(--bf-text-faint) !important; text-transform: uppercase !important;
+}
+
+/* Shelves */
+.bookflix-shelf-item > a {
+  display: flex !important; align-items: center !important; gap: 10px !important;
+  padding: 7px 20px !important;
+  color: var(--bf-text-dim) !important;
+  font-size: 13px !important;
+  transition: background .15s !important;
+  border-left: 3px solid transparent !important;
+}
+.bookflix-shelf-item > a:hover { background: rgba(255,255,255,0.04) !important; color: var(--bf-text) !important; }
+.bookflix-shelf-thumb {
+  width: 30px; height: 42px; border-radius: 3px; flex-shrink: 0;
+  background-color: #2a2a2a; background-size: cover; background-position: center;
+}
+.bookflix-shelf-name { display: block; font-size: 12px !important; color: var(--bf-text) !important; line-height: 1.3; }
+.bookflix-shelf-count { display: block; font-size: 10px !important; color: var(--bf-text-faint) !important; }
+.bookflix-create-shelf > a { color: var(--bf-text-faint) !important; font-style: normal !important; font-size: 12px !important; }
+.bookflix-create-shelf > a:hover { color: var(--bf-text) !important; }
+.bookflix-create-shelf .glyphicon { font-size: 11px !important; }
+
+/* Sidebar footer */
+.bookflix-sidebar-footer {
+  padding: 14px 20px 18px !important;
+  border-top: 1px solid var(--bf-border) !important;
+  flex-shrink: 0;
+}
+.bookflix-storage-bar {
+  height: 3px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden;
+}
+.bookflix-storage-fill {
+  height: 100%; background: var(--bf-red); width: 0%;
+  transition: width .6s ease; border-radius: 2px;
+}
+.bookflix-storage-text { font-size: 11px; color: var(--bf-text-faint); margin-top: 7px; }
+.bookflix-footer-icons { display: flex; gap: 16px; margin-top: 12px; }
+.bookflix-footer-icons a { color: var(--bf-text-faint) !important; font-size: 14px !important; transition: color .15s !important; }
+.bookflix-footer-icons a:hover { color: var(--bf-text) !important; }
+
+/* ── Main content pane ──────────────────────────────────── */
+body > div.container-fluid > div.row-fluid > div.col-sm-10.bookflix-main {
+  position: fixed !important;
+  top: var(--bf-topbar-h) !important;
+  left: var(--bf-sidebar-w) !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: auto !important; height: auto !important;
+  /* Calibre-Web's style.css caps this at calc(100vh - 111px), which kept
+     the pane from reaching the bottom (and the tab bar) on phones. */
+  max-height: none !important;
+  padding: 0 !important; margin: 0 !important;
+  overflow-y: auto !important; overflow-x: hidden !important;
+  background: var(--bf-bg) !important;
+}
+body > div.container-fluid > div.row-fluid > div.col-sm-10::after { display: none !important; }
+
+/* Scrollbar */
+.bookflix-main::-webkit-scrollbar { width: 6px; }
+.bookflix-main::-webkit-scrollbar-track { background: transparent; }
+.bookflix-main::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 3px; }
+
+/* ── Home page: read-progress strip ────────────────────────
+   Sibling of .bookflix-hero at the top of the home view, sits above the
+   carousels. Same red-fill-on-track look as the sidebar storage bar. ── */
+.bookflix-stats-strip { padding: 14px 48px 0; }
+.bookflix-stats-bar {
+  height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden;
+}
+.bookflix-stats-fill {
+  height: 100%; background: var(--bf-red); width: 0%;
+  transition: width .6s ease; border-radius: 2px;
+}
+.bookflix-stats-text { font-size: 12px; color: var(--bf-text-faint); margin-top: 7px; }
+
+/* ── Hero banner ────────────────────────────────────────── */
+.bookflix-hero {
+  position: relative;
+  height: min(46vw, 460px);
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.bookflix-hero-bg {
+  position: absolute; inset: 0;
+  background-image: var(--hero-cover);
+  background-size: cover; background-position: center 20%;
+  filter: blur(1px) brightness(0.5);
+  transform: scale(1.05);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bookflix-hero-bg { animation: bf-kenburns 16s ease-in-out infinite alternate; }
+}
+@keyframes bf-kenburns {
+  from { transform: scale(1.05); }
+  to   { transform: scale(1.16); }
+}
+/* Left gradient so text is readable, bottom gradient for section blending */
+.bookflix-hero::after {
+  content: "";
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, var(--bf-bg) 0%, var(--bf-bg) 22%, rgba(17,17,17,0.82) 42%, transparent 70%),
+    linear-gradient(0deg, var(--bf-bg) 0%, transparent 35%);
+  pointer-events: none;
+}
+.bookflix-hero-content {
+  position: relative; z-index: 2;
+  max-width: 520px;
+  padding: 64px 0 48px 48px;
+}
+.bookflix-hero-label {
+  color: var(--bf-red);
+  font-size: 11px; letter-spacing: 2.5px; font-weight: 700;
+  margin-bottom: 10px;
+}
+.bookflix-hero-title {
+  font-size: clamp(32px, 4vw, 56px);
+  font-weight: 800; line-height: 1.05;
+  color: #fff !important; margin: 0 0 8px !important;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.5);
+}
+.bookflix-hero-author {
+  color: var(--bf-text-dim);
+  font-size: 15px; margin-bottom: 12px;
+}
+.bookflix-hero-desc {
+  color: var(--bf-text-dim);
+  font-size: 13px; line-height: 1.6;
+  margin-bottom: 20px; max-width: 380px;
+}
+.bookflix-hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.bookflix-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 24px; border-radius: 4px;
+  font-weight: 600; font-size: 14px;
+  text-decoration: none !important;
+  border: none; cursor: pointer; transition: background .15s, transform .1s;
+}
+.bookflix-btn:active { transform: scale(0.97); }
+.bookflix-btn-primary {
+  background: var(--bf-red) !important; color: #fff !important;
+}
+.bookflix-btn-primary:hover { background: var(--bf-red-hover) !important; }
+.bookflix-btn-icon {
+  background: rgba(255,255,255,0.14) !important; color: #fff !important;
+  width: 44px; height: 44px; padding: 0; justify-content: center;
+  font-size: 22px; border-radius: 50%;
+}
+.bookflix-btn-icon:hover { background: rgba(255,255,255,0.22) !important; }
+
+/* ── Carousel rows ──────────────────────────────────────── */
+.bookflix-row {
+  padding: 0 48px;
+  margin-bottom: 40px;
+}
+.bookflix-row-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 16px;
+}
+.bookflix-row-head h2 {
+  font-size: 13px !important; letter-spacing: 1.8px !important;
+  text-transform: uppercase !important; font-weight: 700 !important;
+  color: var(--bf-text) !important;
+  margin: 0 !important; padding: 0 !important; border: none !important;
+}
+.bookflix-row-more {
+  color: var(--bf-red) !important; font-size: 12px !important;
+  font-weight: 500 !important;
+  transition: color .15s !important;
+}
+.bookflix-row-more:hover { color: #ff3a40 !important; }
+
+.bookflix-row-track-wrap { position: relative; }
+.bookflix-row-track {
+  display: flex; gap: 14px;
+  overflow-x: auto; overflow-y: visible;
+  scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 6px 2px 18px;
+}
+.bookflix-row-track::-webkit-scrollbar { display: none; }
+
+/* Arrows */
+.bookflix-row-arrow {
+  position: absolute; top: 0; bottom: 18px;
+  width: 50px;
+  background: none;
+  border: none; color: var(--bf-text); font-size: 32px;
+  cursor: pointer; z-index: 5;
+  display: none; /* shown by JS when overflow exists */
+  align-items: center; justify-content: center;
+  transition: color .15s;
+}
+.bookflix-row-arrow:hover { color: var(--bf-red); }
+.bookflix-row-arrow-left  { left: -48px; }
+.bookflix-row-arrow-right { right: -48px; }
+.bookflix-row-track-wrap:hover .bookflix-row-arrow { display: flex; }
+
+/* ── Book card ──────────────────────────────────────────── */
+.bookflix-card {
+  flex: 0 0 var(--bf-card-w);
+  width: var(--bf-card-w);
+  display: block;
+  cursor: pointer;
+  text-decoration: none !important;
+  color: inherit !important;
+  scroll-snap-align: start;
+  transition: transform .2s cubic-bezier(0.34,1.2,0.64,1);
+}
+.bookflix-card:hover { transform: translateY(-5px) scale(1.03); }
+.bookflix-card:active { transform: scale(0.95); transition: transform .1s ease; }
+
+.bookflix-card-cover {
+  position: relative;
+  border-radius: var(--bf-radius); overflow: hidden;
+  aspect-ratio: 2/3;
+  background: #222;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.55);
+  transition: box-shadow .2s;
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+}
+.bookflix-card:hover .bookflix-card-cover {
+  box-shadow: 0 14px 36px rgba(0,0,0,0.8), 0 0 0 2px rgba(229,9,20,0.55);
+}
+.bookflix-card-cover img {
+  width: 100% !important; height: 100% !important;
+  object-fit: cover !important; display: block !important;
+  border: none !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: translateZ(0) !important;
+  -webkit-backface-visibility: hidden !important;
+}
+.bookflix-badge-read {
+  position: absolute; top: 8px; right: 8px;
+  background: var(--bf-red); color: #fff;
+  width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 11px;
+}
+/* Hardcover-rated cards already use the top-right corner for the ★ chip */
+.bookflix-card-rating ~ .bookflix-badge-read { right: auto; left: 8px; }
+
+/* "Tenemos el audiolibro" (bottom-right; the series #n pill sits bottom-left) */
+.bookflix-badge-audio {
+  position: absolute; right: 6px; bottom: 6px; z-index: 1;
+  width: 24px; height: 24px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.72); color: #fff;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.18);
+}
+.bookflix-card.is-read .bookflix-badge-audio { opacity: .7; }
+.bf-ss-cover .bookflix-badge-audio { transform: scale(.75); right: 2px; bottom: 2px; }
+
+/* ── Already-read books: greyed out, color comes back on hover/focus ── */
+.bookflix-card.is-read .bookflix-card-cover img {
+  filter: grayscale(1) brightness(.55);
+  transition: filter .25s ease;
+}
+.bookflix-card.is-read .bookflix-card-info { opacity: .45; transition: opacity .25s ease; }
+.bookflix-card.is-read .bookflix-badge-read { background: rgba(255,255,255,0.85); color: #141414; font-weight: 700; }
+.bookflix-card.is-read:hover .bookflix-card-cover img,
+.bookflix-card.is-read:focus-visible .bookflix-card-cover img { filter: none; }
+.bookflix-card.is-read:hover .bookflix-card-info,
+.bookflix-card.is-read:focus-visible .bookflix-card-info { opacity: 1; }
+
+/* Mi biblioteca "Ocultar leídos" (body class, so infinite-scroll pages obey it too) */
+body.bf-hide-read .bookflix-library-grid > .bookflix-card.is-read { display: none !important; }
+.bookflix-hide-read {
+  align-self: center;
+  padding: 8px 16px;
+  font-size: 13px;
+  background: rgba(255,255,255,0.10) !important;
+  color: var(--bf-text) !important;
+}
+/* hide-read now takes the push-right auto margin; copy-titles sits next to it */
+.bookflix-library-head .bookflix-hide-read { margin-left: auto; }
+.bookflix-library-head .bookflix-copy-titles { margin-left: 8px; }
+.bookflix-hide-read:hover { background: rgba(255,255,255,0.18) !important; }
+.bookflix-hide-read[aria-pressed="true"] { background: var(--bf-text) !important; color: #141414 !important; }
+
+/* Hero secondary action ("Ya lo leí") */
+.bookflix-btn-secondary {
+  background: rgba(255,255,255,0.14) !important; color: #fff !important;
+}
+.bookflix-btn-secondary:hover { background: rgba(255,255,255,0.22) !important; }
+.bookflix-btn-secondary.is-done { background: rgba(255,255,255,0.85) !important; color: #141414 !important; }
+
+/* "Porque leíste …" rows */
+.bookflix-row-because .bookflix-row-head h2 em { font-style: normal; color: var(--bf-text); }
+.bookflix-because-stars { color: var(--bf-text-faint); font-weight: 600; font-size: .8em; letter-spacing: 0; }
+
+/* ── Home: Hardcover / Goodreads read-status sync controls ── */
+.bookflix-read-sync {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin-top: 10px;
+}
+.bookflix-read-sync-btn {
+  display: inline-flex; align-items: center;
+  padding: 5px 12px; margin: 0;
+  font-size: 12px !important; font-weight: 600 !important;
+  border: 0; border-radius: 999px; cursor: pointer;
+  background: rgba(255,255,255,0.10) !important;
+  color: var(--bf-text) !important;
+}
+.bookflix-read-sync-btn:hover { background: rgba(255,255,255,0.18) !important; }
+.bookflix-read-sync.is-busy .bookflix-read-sync-btn { opacity: .5; pointer-events: none; }
+.bookflix-read-sync-status { font-size: 12px; color: var(--bf-text-dim); }
+
+.bookflix-card-info { padding: 9px 2px 0; }
+.bookflix-card-title {
+  color: #fff !important;
+  font-size: 12px !important; font-weight: 700 !important; line-height: 1.35 !important;
+  white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
+  margin: 0 0 3px !important;
+}
+.bookflix-card-author {
+  color: var(--bf-text-dim) !important;
+  font-size: 11px !important;
+  white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
+}
+
+/* ── Series / collection card ───────────────────────────── */
+.bookflix-card-series {
+  flex: 0 0 var(--bf-coll-w) !important;
+  width: var(--bf-coll-w) !important;
+}
+.bookflix-card-cover-series {
+  aspect-ratio: 16/9 !important;
+}
+.bookflix-card-cover-series img { object-position: center top !important; }
+.bookflix-series-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(0deg, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.25) 55%, transparent 100%);
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 12px;
+}
+.bookflix-series-name {
+  color: #fff; font-size: 14px; font-weight: 700; line-height: 1.3;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+}
+.bookflix-series-count { color: var(--bf-text-dim); font-size: 11px; margin-top: 2px; }
+
+/* ── All other Calibre-Web pages (non-index) ────────────── */
+
+/* General text / links */
+body, html, p { color: var(--bf-text) !important; }
+a { color: var(--bf-text-dim) !important; }
+a:hover { color: var(--bf-text) !important; }
+h1,h2,h3,h4,h5,h6 { color: var(--bf-text) !important; font-family: inherit !important; }
+
+/* Buttons */
+.btn-primary {
+  background-color: #444 !important; border-color: #555 !important; color: #fff !important;
+}
+.btn-primary:hover, .btn-primary:focus, .btn-primary.active, .btn-primary:active {
+  background-color: #555 !important; border-color: #666 !important;
+}
+.btn-default { background: #2a2a2a !important; border-color: #3a3a3a !important; color: var(--bf-text) !important; }
+.btn-default:hover { background: #333 !important; }
+
+/* Panels / wells */
+.panel, .panel-default, .well {
+  background: var(--bf-bg-elev) !important;
+  border: 1px solid var(--bf-border) !important;
+  box-shadow: none !important; color: var(--bf-text) !important;
+}
+.panel-heading { background: rgba(255,255,255,0.04) !important; color: var(--bf-text) !important; border-color: var(--bf-border) !important; }
+.panel-body { color: var(--bf-text) !important; }
+
+/* Tables */
+.table { color: var(--bf-text) !important; }
+.table>thead>tr>th { border-color: var(--bf-border) !important; color: var(--bf-text-dim) !important; font-size: 11px !important; letter-spacing: .8px !important; text-transform: uppercase !important; }
+.table>tbody>tr>td { border-color: var(--bf-border) !important; color: var(--bf-text) !important; background: transparent !important; }
+.table-hover>tbody>tr:hover>td { background: rgba(255,255,255,0.04) !important; }
+th { color: var(--bf-text) !important; }
+
+/* Forms */
+.form-control {
+  background: var(--bf-bg-input) !important; border: 1px solid var(--bf-border) !important;
+  color: var(--bf-text) !important; border-radius: var(--bf-radius) !important;
+}
+.form-control:focus { border-color: rgba(255,255,255,0.28) !important; box-shadow: none !important; background: rgba(255,255,255,0.10) !important; }
+label, .form-group>label { color: var(--bf-text-dim) !important; font-size: 12px !important; }
+select.form-control option { background: #222 !important; }
+
+/* Alerts */
+.alert { border: none !important; border-radius: var(--bf-radius) !important; }
+.alert-danger  { background: rgba(229,9,20,0.15) !important; color: #ff8080 !important; }
+.alert-success { background: rgba(46,160,67,0.15) !important; color: #7dda7d !important; }
+.alert-info    { background: rgba(50,140,220,0.15) !important; color: #80c8ff !important; }
+.alert-warning { background: rgba(230,160,0,0.15) !important; color: #ffd060 !important; }
+
+/* Modal */
+.modal-content { background: #1a1a1a !important; border: 1px solid var(--bf-border) !important; color: var(--bf-text) !important; box-shadow: 0 20px 60px rgba(0,0,0,0.85) !important; }
+.modal-header { background: #222 !important; border-color: var(--bf-border) !important; }
+.modal-footer { background: #1a1a1a !important; border-color: var(--bf-border) !important; }
+.modal-title { color: var(--bf-text) !important; }
+.close, .close span { color: var(--bf-text-dim) !important; }
+.close:hover { color: var(--bf-text) !important; }
+
+/* Glyphicons */
+.glyphicon { color: inherit !important; }
+
+/* Badges in nav */
+.badge { background: var(--bf-red) !important; color: #fff !important; font-size: 10px !important; }
+
+/* Pagination */
+.pagination { display: flex !important; gap: 4px !important; }
+.pagination .page-item a { background: rgba(255,255,255,0.07) !important; border: 1px solid var(--bf-border) !important; color: var(--bf-text) !important; padding: 7px 13px !important; border-radius: 4px !important; font-size: 13px !important; transition: background .15s !important; }
+.pagination .page-item a:hover { background: rgba(255,255,255,0.12) !important; }
+.pagination .page-item.active a { background: var(--bf-red) !important; border-color: var(--bf-red) !important; color: #fff !important; }
+
+/* HR */
+hr { border-color: var(--bf-border) !important; }
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 3px; }
+
+/* Stats page */
+#stats th { color: var(--bf-red) !important; font-size: 28px !important; font-weight: 700 !important; }
+#stats td { color: var(--bf-text-dim) !important; font-size: 15px !important; }
+
+/* Book detail page */
+.single .cover img { width: 100% !important; height: auto !important; border-radius: var(--bf-radius) !important; }
+.book-meta .btn-group .btn { margin-bottom: 4px !important; }
+
+/* Login page */
+body.login .bookflix-sidebar,
+body.login .bookflix-topbar { display: none !important; }
+body.login .bookflix-main,
+body.login .col-sm-10.bookflix-main {
+  position: static !important; left: 0 !important; top: 0 !important;
+  width: 100% !important; height: 100vh !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  background: var(--bf-bg) !important;
+}
+
+/* Admin / other pages: fallback spacing */
+body.admin .bookflix-main,
+body.me .bookflix-main,
+body.editbook .bookflix-main {
+  padding: 28px !important;
+}
+
+/* ── Mi biblioteca grid view ─────────────────────────────── */
+.bookflix-library {
+  padding: 32px 48px;
+}
+.bookflix-library-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.bookflix-library-head h2 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--bf-text);
+  margin: 0;
+}
+.bookflix-library-count {
+  color: var(--bf-text-dim);
+  font-size: .9rem;
+}
+.bookflix-library-head { flex-wrap: wrap; }
+.bookflix-copy-titles {
+  margin-left: auto;
+  align-self: center;
+  padding: 8px 16px;
+  font-size: 13px;
+  background: rgba(255,255,255,0.10) !important;
+  color: var(--bf-text) !important;
+}
+.bookflix-copy-titles:hover { background: rgba(255,255,255,0.18) !important; }
+.bookflix-copy-titles:disabled { opacity: .6; cursor: default; }
+.bookflix-copy-titles.is-done  { background: #1f7a3a !important; }
+.bookflix-copy-titles.is-error { background: var(--bf-red) !important; }
+.bookflix-library-sentinel {
+  text-align: center;
+  color: var(--bf-text-dim);
+  font-size: .9rem;
+  padding: 32px 0 8px;
+}
+.bookflix-library-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 20px 16px;
+}
+.bookflix-card-lg {
+  width: 100%;
+  flex: none;
+}
+.bookflix-card-lg .bookflix-card-cover {
+  aspect-ratio: 2/3;
+  width: 100%;
+  height: auto;
+  border-radius: var(--bf-radius);
+  overflow: hidden;
+}
+.bookflix-card-lg .bookflix-card-cover img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: translateZ(0) !important;
+  -webkit-backface-visibility: hidden !important;
+}
+
+/* ── Book detail page polish ─────────────────────────────── */
+.bookflix-main .single {
+  padding: 80px 48px 32px;
+}
+.bookflix-main .single .cover img {
+  border-radius: 8px !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,.5) !important;
+}
+.bookflix-main .single h2#title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--bf-text);
+  margin-top: 0;
+}
+.bookflix-main .single .author a {
+  color: var(--bf-red);
+  text-decoration: none;
+}
+.bookflix-main .single .publishers,
+.book-meta .publishers {
+  max-height: 4.5em;
+  overflow: hidden;
+  position: relative;
+}
+.bookflix-main .single .publishers::after,
+.book-meta .publishers::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1.5em;
+  background: linear-gradient(transparent, var(--bf-bg-elev, #181818));
+  pointer-events: none;
+}
+
+/* ── Book-meta: CaliBlur JS wraps author's siblings into div.bookinfo.
+   Direct children after that JS runs: btn-toolbar | h2#title | p.author | div.bookinfo
+   We flex-column them with title → author → bookinfo → buttons ──────────── */
+.book-meta {
+  display: flex !important;
+  flex-direction: column !important;
+}
+.book-meta > h2                { order: 1 !important; margin: 0 0 6px !important; }
+.book-meta > .author           { order: 2 !important; margin: 0 0 12px !important; }
+.book-meta > .bookinfo         { order: 3 !important; }
+.book-meta > div.btn-toolbar   { order: 10 !important; }
+
+/* ── Undo CaliBlur's position:fixed on the download/send toolbar ── */
+.book-meta > div.btn-toolbar {
+  position: relative !important;
+  top: auto !important; right: auto !important;
+  width: auto !important; height: auto !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 16px 0 8px !important;
+  border-top: 1px solid rgba(255,255,255,.08) !important;
+  margin-top: 12px !important;
+}
+.book-meta > div.btn-toolbar::after { display: none !important; }
+.book-meta > div.btn-toolbar h2     { display: none !important; }
+
+/* ── Undo CaliBlur's transparent icon-only treatment of action buttons ── */
+#btnGroupDrop1, #sendbtn, #sendbtn2, #readbtn, #listenbtn,
+a[id^="btnGroupDrop1"] {
+  background: rgba(255,255,255,.1) !important;
+  color: #fff !important;
+  width: auto !important; height: auto !important;
+  padding: 7px 16px !important;
+  overflow: visible !important;
+  border: 1px solid rgba(255,255,255,.22) !important;
+  border-radius: 4px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  font-size: 13px !important;
+  white-space: nowrap !important;
+}
+#btnGroupDrop1:hover, #sendbtn:hover, #sendbtn2:hover, #readbtn:hover, #listenbtn:hover,
+a[id^="btnGroupDrop1"]:hover {
+  background: var(--bf-red) !important;
+  border-color: var(--bf-red) !important;
+}
+/* Make the glyphicon inside buttons visible */
+#btnGroupDrop1 span, #sendbtn span, #sendbtn2 span, #readbtn span, #listenbtn span,
+a[id^="btnGroupDrop1"] span {
+  color: #fff !important;
+  font-size: 13px !important;
+  line-height: inherit !important;
+  width: auto !important;
+}
+/* Dropdown menus in dark theme */
+.book-meta .dropdown-menu {
+  background: #252525 !important;
+  border: 1px solid rgba(255,255,255,.15) !important;
+}
+.book-meta .dropdown-menu > li > a {
+  color: #eee !important;
+  padding: 7px 16px !important;
+}
+.book-meta .dropdown-menu > li > a:hover {
+  background: var(--bf-red) !important;
+  color: #fff !important;
+}
+
+/* ════════════════════════════════════════════════════════════
+   BOOKFLIX DETAIL PAGE  (bf-detail-*)
+   ════════════════════════════════════════════════════════════ */
+
+.bf-detail-wrap {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 48px;
+  padding: 48px 56px 80px;
+  max-width: 1200px;
+}
+
+/* Cover */
+.bf-detail-cover {
+  align-self: flex-start;
+}
+.bf-detail-cover img {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 8px 40px rgba(0,0,0,.7);
+  display: block;
+  image-rendering: auto;
+  -webkit-backface-visibility: hidden;
+  transform: translateZ(0);
+}
+
+/* Info column */
+.bf-detail-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.bf-detail-series {
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--bf-red);
+  font-weight: 700;
+  line-height: 1.4;
+  margin-bottom: 10px;
+  min-height: 1em;
+}
+.bf-detail-series a { color: var(--bf-red); text-decoration: none; }
+
+/* Action buttons — standalone row below rating */
+.bf-detail-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.bf-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 28px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  border: 2px solid transparent;
+  line-height: 1;
+  background: none;
+  font-family: inherit;
+  transition: background .15s, border-color .15s;
+}
+.bf-action-btn.primary {
+  background: var(--bf-red);
+  color: #fff;
+  border-color: var(--bf-red);
+}
+.bf-action-btn.primary:hover { background: #c0392b; border-color: #c0392b; color: #fff; }
+.bf-action-btn.outline {
+  background: rgba(255,255,255,.10);
+  color: #fff;
+  border-color: rgba(255,255,255,.22);
+}
+.bf-action-btn.outline:hover {
+  background: rgba(255,255,255,.18);
+  border-color: rgba(255,255,255,.5);
+  color: #fff;
+  text-decoration: none;
+}
+.bf-action-btn:active { transform: scale(0.96); }
+/* Fix Bootstrap btn-group wrapper around bf-action-btn */
+.bf-detail-actions .btn-group { display: inline-flex; }
+
+/* Scoped overrides: defeat generic #btnGroupDrop1 / #sendbtn CaliBlur-fix rules */
+.bf-detail-actions .bf-action-btn.primary {
+  background: var(--bf-red) !important;
+  color: #fff !important;
+  border: 2px solid var(--bf-red) !important;
+  width: auto !important; height: auto !important;
+  padding: 12px 28px !important;
+  overflow: visible !important;
+  text-indent: 0 !important;
+  font-size: 16px !important;
+  border-radius: 8px !important;
+}
+.bf-detail-actions .bf-action-btn.primary:hover {
+  background: #c0392b !important;
+  border-color: #c0392b !important;
+}
+.bf-detail-actions #sendbtn,
+.bf-detail-actions .bf-action-btn.outline {
+  background: rgba(255,255,255,.10) !important;
+  color: #fff !important;
+  border: 2px solid rgba(255,255,255,.22) !important;
+  width: auto !important; height: auto !important;
+  padding: 12px 28px !important;
+  overflow: visible !important;
+  text-indent: 0 !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  border-radius: 8px !important;
+  gap: 10px !important;
+}
+.bf-detail-actions #sendbtn:hover,
+.bf-detail-actions .bf-action-btn.outline:hover {
+  background: rgba(255,255,255,.18) !important;
+  border-color: rgba(255,255,255,.5) !important;
+}
+.bf-detail-actions .bf-action-btn span {
+  color: inherit !important;
+  font-size: 16px !important;
+  width: auto !important;
+  display: inline !important;
+}
+
+/* Title */
+.bf-detail-title {
+  font-size: 2.8rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0 0 12px;
+  line-height: 1.15;
+}
+
+/* Author */
+.bf-detail-author {
+  font-size: 1.3rem;
+  margin-bottom: 12px;
+  color: var(--bf-red);
+  font-weight: 600;
+}
+.bf-detail-author a { color: var(--bf-red); text-decoration: none; }
+.bf-detail-author a:hover { text-decoration: underline; }
+.bf-author-arrow { margin-left: 4px; }
+
+/* Rating */
+.bf-detail-rating { margin-bottom: 12px; font-size: 1.3rem; }
+.bf-star-on  { color: #f5c518; }
+.bf-star-off { color: rgba(255,255,255,.2); }
+
+/* External rating badge (detail page) — source-agnostic class names since
+   the provider (Hardcover/Goodreads/etc) can change without a CSS rename */
+.bf-rating-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-size: 1.05rem;
+  color: rgba(255,255,255,.85);
+}
+.bf-rating-star  { color: #f5c518; font-size: .95rem; }
+.bf-rating-count { color: rgba(255,255,255,.5); font-size: .9rem; }
+.bf-rating-source {
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  background: rgba(255,255,255,.08);
+  color: rgba(255,255,255,.55);
+}
+
+/* Rating chip overlaid on a card cover (used by the "Mejor valorados" row) */
+.bookflix-card-rating {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  font-size: .75rem;
+  font-weight: 600;
+  background: rgba(0,0,0,.65);
+  backdrop-filter: blur(4px);
+  color: #f5c518;
+}
+
+/* Tagline */
+.bf-detail-tagline {
+  color: rgba(255,255,255,.65);
+  font-size: 1.15rem;
+  margin: 0 0 18px;
+  line-height: 1.6;
+}
+
+/* Format / identifier / tag badges */
+.bf-detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+.bf-tag {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 14px;
+  border: 1px solid rgba(255,255,255,.25);
+  color: rgba(255,255,255,.7);
+  text-decoration: none;
+  cursor: default;
+}
+a.bf-tag { cursor: pointer; }
+a.bf-tag:hover { border-color: var(--bf-red); color: var(--bf-red); text-decoration: none; }
+
+/* Metadata grid */
+.bf-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 28px;
+  background: rgba(255,255,255,.03);
+}
+.bf-meta-box {
+  padding: 16px 18px;
+  border-right: 1px solid rgba(255,255,255,.1);
+}
+.bf-meta-box:last-child { border-right: none; }
+.bf-meta-icon {
+  color: var(--bf-red);
+  font-size: 16px;
+  display: block;
+  margin-bottom: 8px;
+}
+.bf-meta-label {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  color: rgba(255,255,255,.38);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.bf-meta-value {
+  font-size: 17px;
+  color: rgba(255,255,255,.9);
+  line-height: 1.4;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Synopsis */
+.bf-synopsis { margin-bottom: 24px; }
+.bf-synopsis-head {
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.4);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-weight: 700;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+  padding-bottom: 12px;
+}
+.bf-synopsis-head .glyphicon { color: var(--bf-red); }
+.bf-synopsis-body {
+  font-size: 1.15rem;
+  line-height: 1.85;
+  color: rgba(255,255,255,.82);
+}
+.bf-synopsis-body p { margin-bottom: 14px; }
+
+/* Read status toggle */
+.bf-detail-status { margin: 12px 0; }
+.bf-toggle-label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; color: rgba(255,255,255,.6); }
+.bf-toggle-label input { cursor: pointer; }
+
+/* Shelves */
+.bf-detail-shelves {
+  margin-top: 20px;
+  border-top: 1px solid rgba(255,255,255,.07);
+  padding-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.bf-shelf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 4px;
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.18);
+  color: rgba(255,255,255,.8);
+  font-size: 12px;
+  cursor: pointer;
+  text-decoration: none;
+  font-family: inherit;
+}
+.bf-shelf-btn:hover { background: rgba(255,255,255,.14); color: #fff; text-decoration: none; }
+.bf-shelf-remove-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.bf-shelf-remove-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 3px;
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.12);
+  color: rgba(255,255,255,.55);
+  font-size: 11px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.bf-shelf-remove-item:hover { color: var(--bf-red); border-color: var(--bf-red); text-decoration: none; }
+
+/* Admin edit button */
+.bf-detail-admin { margin-top: 12px; }
+
+/* Dropdown menus */
+.bf-dropdown-menu {
+  background: #222 !important;
+  border: 1px solid rgba(255,255,255,.15) !important;
+  border-radius: 6px !important;
+  padding: 4px 0 !important;
+  min-width: 180px !important;
+}
+.bf-dropdown-menu > li > a {
+  color: rgba(255,255,255,.8) !important;
+  padding: 8px 16px !important;
+  font-size: 13px !important;
+  display: block;
+}
+.bf-dropdown-menu > li > a:hover {
+  background: var(--bf-red) !important;
+  color: #fff !important;
+}
+
+/* Series card: use book cover as fallback when no series cover */
+.bookflix-card-series .bookflix-card-cover-series img {
+  width: 100%; height: 100%; object-fit: cover;
+}
+
+/* ── Shelf / discover pages — same card aesthetic as library grid ── */
+
+/* Grid container */
+.discover .row.display-flex {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important;
+  gap: 20px 16px !important;
+  margin: 0 !important;
+  padding: 0 24px !important;
+  float: none !important;
+}
+
+/* Remove Bootstrap column padding/float */
+.discover .book {
+  padding: 0 !important;
+  width: 100% !important;
+  flex: none !important;
+  float: none !important;
+  transition: transform .2s cubic-bezier(0.34,1.2,0.64,1) !important;
+}
+.discover .book:hover {
+  transform: translateY(-5px) scale(1.03) !important;
+}
+.discover .book > a,
+.discover .book > div.cover > a { text-decoration: none !important; color: inherit !important; }
+
+/* Cover wrapper → bookflix-card-cover */
+.discover .cover {
+  position: relative !important;
+  border-radius: var(--bf-radius) !important;
+  overflow: hidden !important;
+  aspect-ratio: 2/3 !important;
+  background: #222 !important;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.55) !important;
+  transition: box-shadow .2s !important;
+}
+.discover .book:hover .cover {
+  box-shadow: 0 14px 36px rgba(0,0,0,0.8), 0 0 0 2px rgba(229,9,20,0.55) !important;
+}
+
+/* Fill the cover through its wrapper chain: a > span.img */
+.discover .cover > a {
+  display: block !important;
+  height: 100% !important;
+  position: relative !important;
+}
+.discover .cover span.img {
+  display: block !important;
+  height: 100% !important;
+}
+.discover .cover img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+  border: none !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: translateZ(0) !important;
+  -webkit-backface-visibility: hidden !important;
+}
+
+/* Read badge */
+.discover .cover .badge.read {
+  position: absolute !important;
+  top: 8px !important; right: 8px !important;
+  width: 22px !important; height: 22px !important;
+  background: var(--bf-red) !important;
+  border-radius: 50% !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  font-size: 11px !important; line-height: 1 !important;
+  z-index: 1 !important;
+  padding: 0 !important;
+}
+
+/* Meta: title + author */
+.discover .meta { padding: 9px 2px 0 !important; }
+.discover .meta .title,
+.discover .meta .title a {
+  color: #fff !important;
+  font-size: 12px !important; font-weight: 700 !important; line-height: 1.35 !important;
+  white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
+  margin: 0 0 3px !important; display: block !important; text-decoration: none !important;
+}
+.discover .meta .author,
+.discover .meta .author a,
+.discover .meta .author-name {
+  color: var(--bf-text-dim) !important;
+  font-size: 11px !important;
+  white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
+  text-decoration: none !important; display: block !important;
+}
+.discover .meta .author-hidden-divider { display: none !important; }
+
+/* Shelf page heading */
+.discover h1 {
+  padding: 24px 24px 8px !important;
+  font-size: 1.6rem !important;
+  font-weight: 700 !important;
+  margin: 0 !important;
+}
+
+/* Sort/filter bar */
+.discover .filterheader { padding: 0 24px 16px !important; }
+
+/* ── Skeleton shimmer — placeholder cards while a row's ajax fetch
+   is in flight, instead of an empty gap ─────────────────────── */
+.bf-skeleton-card { pointer-events: none; }
+.bf-skeleton-shimmer,
+.bf-skeleton-line {
+  background: linear-gradient(90deg, rgba(255,255,255,.06) 25%, rgba(255,255,255,.14) 37%, rgba(255,255,255,.06) 63%);
+  background-size: 400% 100%;
+  border-radius: 4px;
+}
+.bf-skeleton-line { height: 10px; margin-top: 8px; }
+.bf-skeleton-line-title  { width: 90%; }
+.bf-skeleton-line-author { width: 60%; }
+@media (prefers-reduced-motion: no-preference) {
+  .bf-skeleton-shimmer, .bf-skeleton-line { animation: bf-shimmer 1.4s ease infinite; }
+}
+@keyframes bf-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ── Reveal-on-scroll — rows/hero fade + slide up the first time
+   they enter the viewport (bookflix.js toggles .bf-in). Elements
+   are only ever hidden by the .bf-reveal class JS opts them into,
+   so nothing depends on JS running to stay visible ──────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .bf-reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity .5s ease, transform .5s cubic-bezier(.22,1,.36,1);
+  }
+  .bf-reveal.bf-in { opacity: 1; transform: translateY(0); }
+}
+
+/* ════════════════════════════════════════════════════════════
+   MOBILE — off-canvas becomes a bottom tab bar (Netflix-style:
+   Home / Library / Search / Account), everything else collapses
+   to a single column. Breakpoint covers phones up to large ones
+   (iPhone Pro Max / Air, ~420pt-wide viewport).
+   ════════════════════════════════════════════════════════════ */
+.bookflix-tabbar { display: none; }
+@media (max-width: 768px) {
+  :root {
+    --bf-topbar-h: 52px;
+    --bf-tabbar-h: 60px;
+    --bf-card-w: 118px;
+  }
+
+  .bookflix-topbar > .container-fluid { padding: 0 14px !important; }
+
+  /* Safe-area clearance for the Dynamic Island / notch when the page is
+     added to the iOS home screen (apple-mobile-web-app-capable) */
+  .bookflix-topbar {
+    padding-top: env(safe-area-inset-top, 0) !important;
+    height: calc(var(--bf-topbar-h) + env(safe-area-inset-top, 0)) !important;
+  }
+  .bookflix-topbar > .container-fluid { height: var(--bf-topbar-h) !important; }
+  body > div.container-fluid > div.row-fluid > div.col-sm-10.bookflix-main {
+    top: calc(var(--bf-topbar-h) + env(safe-area-inset-top, 0)) !important;
+    padding-bottom: calc(var(--bf-tabbar-h) + var(--bf-safe-bottom)) !important;
+  }
+  .bookflix-sidebar { padding-top: env(safe-area-inset-top, 0) !important; }
+
+  /* Search: fill remaining space, drop the ⌘K hint, 16px font stops
+     iOS Safari from auto-zooming the page when the input gets focus */
+  .bookflix-search { max-width: none !important; margin: 0 8px !important; }
+  .bookflix-search-kbd { display: none !important; }
+  .bookflix-search-wrap .form-control { font-size: 16px !important; height: 36px !important; }
+
+  /* Top bar goes minimal, Netflix-style: profile/admin/logout now live in
+     the bottom "Cuenta" tab (opens the sidebar drawer, which still has the
+     admin gear + logout). Upload and background-task icons stay — they're
+     actions, not account chrome, and aren't duplicated anywhere else. */
+  .bookflix-topbar .navbar-collapse {
+    display: flex !important;
+    width: auto !important; float: none !important;
+    padding: 0 !important; margin: 0 !important;
+    border: none !important; box-shadow: none !important;
+  }
+  #main-nav { gap: 0 !important; }
+  #main-nav > li > a { padding: 6px 8px !important; }
+  #main-nav > li.dropdown,
+  #main-nav > li:has(#top_user),
+  #main-nav > li:has(#top_admin) {
+    display: none !important;
+  }
+  .bf-topbar-account-toggle { display: inline-flex !important; }
+
+  /* Bottom tab bar — Home / Library / Search / Account, replaces the
+     hamburger entirely (mirrors Netflix's 2026 mobile nav redesign) */
+  .bookflix-tabbar {
+    display: flex !important;
+    position: fixed; left: 0; right: 0; bottom: 0;
+    height: calc(var(--bf-tabbar-h) + var(--bf-safe-bottom));
+    padding-bottom: var(--bf-safe-bottom);
+    /* No backdrop-filter — see .bookflix-topbar comment above; same iOS
+       standalone-PWA compositing bug causes the same creep on this bar. */
+    /* Solid, not rgba(…,0.98): WebKit let titles show clearly through the
+       semi-transparent fixed bar on iPhone (A/B-tested in WebKit). */
+    background: #111111;
+    border-top: 1px solid var(--bf-border);
+    z-index: 1001;
+  }
+  .bookflix-tab {
+    flex: 1;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px;
+    color: var(--bf-text-faint) !important;
+    background: none; border: none;
+    font-size: 10px; font-weight: 600; letter-spacing: .2px;
+    text-decoration: none !important;
+    transition: color .15s, transform .1s;
+  }
+  .bookflix-tab:active { transform: scale(0.92); }
+  .bookflix-tab .glyphicon { font-size: 19px; }
+  .bookflix-tab.bf-tab-active,
+  .bookflix-tab:active { color: #fff !important; }
+  .bookflix-tab.bf-tab-active { color: var(--bf-red) !important; }
+  .bookflix-tab-search-badge {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.16);
+  }
+  .bookflix-tab-search-badge .glyphicon { font-size: 14px; }
+  .bf-tab-avatar {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--bf-red); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+  }
+
+  /* Sidebar: off-canvas drawer, closed by default, slides in over content */
+  body > div.container-fluid > div.row-fluid > div.col-sm-2.bookflix-sidebar {
+    width: 82vw !important;
+    max-width: 300px !important;
+    transform: translateX(-100%) !important;
+    transition: transform .25s ease !important;
+    box-shadow: 4px 0 24px rgba(0,0,0,.5) !important;
+    z-index: 1002 !important; /* above the bottom tab bar (1001) */
+    padding-bottom: calc(var(--bf-tabbar-h) + var(--bf-safe-bottom)) !important;
+  }
+  body.bf-sidebar-open > div.container-fluid > div.row-fluid > div.col-sm-2.bookflix-sidebar {
+    transform: translateX(0) !important;
+  }
+  .bookflix-sidebar-backdrop {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.55);
+    z-index: 1001;
+  }
+  body.bf-sidebar-open .bookflix-sidebar-backdrop { display: block !important; }
+  body.bf-sidebar-open { overflow: hidden !important; }
+
+  /* Main pane + topbar: full width, no sidebar offset. The topbar's base
+     rule hardcodes left: var(--bf-sidebar-w) for desktop and was never
+     reset here — on a phone that pushed the whole bar (search box
+     included) ~220px right, cramming it against the right edge. */
+  body > div.container-fluid > div.row-fluid > div.col-sm-10.bookflix-main {
+    left: 0 !important;
+  }
+  .bookflix-topbar { left: 0 !important; }
+  .col-sm-2, .col-sm-10 { width: 100% !important; float: none !important; }
+
+  /* Hero banner: shorter, text fills the width, no side gradient bleed */
+  .bookflix-hero { height: auto !important; min-height: 300px !important; margin-bottom: 4px !important; }
+  .bookflix-hero-content { max-width: 100% !important; padding: 28px 20px 22px !important; }
+  .bookflix-hero-title { font-size: clamp(24px, 8vw, 34px) !important; }
+  .bookflix-hero-desc {
+    max-width: 100% !important;
+    display: -webkit-box !important; -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 3 !important; overflow: hidden !important;
+  }
+  .bookflix-btn { padding: 12px 18px !important; font-size: 14px !important; }
+  .bookflix-btn-icon { width: 44px !important; height: 44px !important; font-size: 18px !important; flex: 0 0 auto !important; }
+  /* Netflix mobile: the primary CTA in a billboard is full-width */
+  .bookflix-hero-actions { flex-wrap: nowrap !important; }
+  .bookflix-hero-actions .bookflix-btn-primary { flex: 1 1 auto !important; justify-content: center !important; }
+
+  .bookflix-stats-strip { padding: 12px 16px 0 !important; }
+
+  /* Carousel rows: tighter padding, smaller cards, native touch scroll
+     (hover-only arrows don't apply on touch — hide them outright) */
+  .bookflix-row { padding: 0 16px !important; margin-bottom: 28px !important; }
+  .bookflix-row-arrow { display: none !important; }
+  .bookflix-row-track { gap: 10px !important; padding: 4px 2px 14px !important; -webkit-overflow-scrolling: touch !important; }
+
+  /* Library / shelf / discover grids */
+  .bookflix-library { padding: 16px !important; }
+  .bookflix-library-grid,
+  .discover .row.display-flex {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)) !important;
+    gap: 14px 10px !important;
+    padding: 0 !important;
+  }
+  .discover h1 { padding: 16px 16px 6px !important; font-size: 1.3rem !important; }
+  .discover .filterheader { padding: 0 16px 12px !important; }
+
+  /* Detail page: single column, cover centered on top and capped so it
+     doesn't dominate a narrow screen */
+  .bf-detail-wrap {
+    grid-template-columns: 1fr !important;
+    gap: 20px !important;
+    padding: 20px 16px 48px !important;
+  }
+  .bf-detail-cover { max-width: 200px !important; margin: 0 auto !important; }
+  .bf-detail-title { font-size: 1.7rem !important; }
+  .bf-detail-author { font-size: 1rem !important; }
+  .bf-detail-tagline,
+  .bf-synopsis-body { font-size: 1rem !important; }
+
+  /* Action buttons: two per row, big touch targets (Enviar a Kindle etc.) */
+  .bf-detail-actions { gap: 8px !important; }
+  .bf-action-btn,
+  .bf-detail-actions .bf-action-btn.primary,
+  .bf-detail-actions .bf-action-btn.outline,
+  .bf-detail-actions #sendbtn {
+    flex: 1 1 auto !important;
+    justify-content: center !important;
+    padding: 13px 16px !important;
+    font-size: 14px !important;
+  }
+  .bf-meta-grid { grid-template-columns: repeat(2, 1fr) !important; }
+}
+
+/* Extra-small phones (iPhone SE / mini and similar) */
+@media (max-width: 380px) {
+  :root { --bf-card-w: 104px; }
+  .bookflix-hero-title { font-size: 22px !important; }
+  .bf-meta-grid { grid-template-columns: 1fr !important; }
+}
+
+/* ════════════════════════════════════════════════════════════
+   2026-11 polish: transitions, cover fade, instant search,
+   book-page ambience + related rows, library chips
+   ════════════════════════════════════════════════════════════ */
+
+/* ── Cross-document page transitions (Safari 18.2+/Chrome 126+) ──
+   Top bar and tab bar keep their own names so they stay put while the
+   content cross-fades; the tapped cover morphs into the book page's
+   cover (bookflix.js names it on tap). */
+@view-transition { navigation: auto; }
+.bookflix-topbar { view-transition-name: bf-topbar; }
+.bookflix-tabbar { view-transition-name: bf-tabbar; }
+#detailcover { view-transition-name: bf-cover; }
+.modal #detailcover { view-transition-name: none; }
+::view-transition-old(root) { animation: bf-vt-out .18s ease both; }
+::view-transition-new(root) { animation: bf-vt-in .26s cubic-bezier(.2,.8,.2,1) both; }
+::view-transition-group(bf-cover) { animation-duration: .38s; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+::view-transition-old(bf-cover), ::view-transition-new(bf-cover) { height: 100%; object-fit: cover; }
+@keyframes bf-vt-out { to { opacity: 0; } }
+@keyframes bf-vt-in { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}
+
+/* ── Covers fade in once decoded ── */
+/* Covers are never hidden by default: WebKit doesn't reliably fire load
+   for lazy covers (and left an opacity transition stuck at 0 on these
+   composited translateZ layers), which made covers invisible. Until an
+   image decodes the card's dark gradient shows through; when a load is
+   seen, a short keyframe fade plays. Worst case: no fade, cover visible. */
+img.bf-fade.bf-faded { animation: bf-cover-in .4s ease; }
+@keyframes bf-cover-in { from { opacity: 0; } to { opacity: 1; } }
+.bookflix-card-cover { background: linear-gradient(135deg, #1e1e1e, #262626); }
+
+/* ── Instant search sheet ── */
+.bf-search-sheet {
+  position: fixed; z-index: 1003;
+  top: calc(var(--bf-topbar-h) + 6px);
+  left: 50%; width: min(760px, calc(100vw - 32px));
+  transform: translate(-50%, -6px);
+  max-height: min(70vh, 640px); overflow-y: auto; overscroll-behavior: contain;
+  background: rgba(24,24,24,.98);
+  border: 1px solid rgba(255,255,255,.08); border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0,0,0,.6);
+  padding: 14px; opacity: 0;
+  transition: opacity .16s ease, transform .2s cubic-bezier(.2,.8,.2,1);
+  -webkit-overflow-scrolling: touch;
+}
+.bf-search-sheet.bf-open { opacity: 1; transform: translate(-50%, 0); }
+.bf-search-sheet.bf-loading .bf-ss-grid { opacity: .55; }
+.bf-ss-section {
+  font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase;
+  color: var(--bf-text-faint); margin: 6px 4px 10px;
+}
+.bf-ss-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.bf-ss-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 12px; border-radius: 999px;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.08);
+  color: var(--bf-text) !important; font-size: 13px; cursor: pointer;
+  transition: background .15s, transform .1s;
+}
+.bf-ss-chip:hover { background: rgba(255,255,255,.16); }
+.bf-ss-chip:active { transform: scale(.95); }
+.bf-ss-chip small { color: var(--bf-text-faint); font-size: 11px; }
+.bf-ss-chip .glyphicon { font-size: 11px; opacity: .7; }
+.bf-ss-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; transition: opacity .15s; }
+.bf-ss-book {
+  display: flex; gap: 12px; align-items: center;
+  padding: 6px; border-radius: 10px; color: var(--bf-text) !important;
+  animation: bf-ss-in .28s cubic-bezier(.2,.8,.2,1) both;
+  animation-delay: calc(var(--i, 0) * 18ms);
+  transition: background .12s;
+}
+.bf-ss-book:hover, .bf-ss-book.bf-ss-active { background: rgba(255,255,255,.07); }
+.bf-ss-book:active { transform: scale(.98); }
+@keyframes bf-ss-in { from { opacity: 0; transform: translateY(6px); } }
+.bf-ss-cover {
+  position: relative; flex: 0 0 46px; height: 69px; border-radius: 5px; overflow: hidden;
+  background: #262626; box-shadow: 0 4px 12px rgba(0,0,0,.4);
+}
+.bf-ss-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bf-ss-cover .bookflix-badge-read { transform: scale(.7); top: 2px; right: 2px; }
+.bf-ss-book.is-read .bf-ss-cover img { filter: grayscale(.6) brightness(.7); }
+.bf-ss-meta { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.bf-ss-title { font-weight: 600; font-size: 14px; line-height: 1.25;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.bf-ss-author { font-size: 12px; color: var(--bf-text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bf-ss-series { font-size: 11px; color: var(--bf-red); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bf-ss-book mark { background: none; color: #fff; box-shadow: inset 0 -0.45em rgba(229,9,20,.55); padding: 0; }
+.bf-ss-all {
+  display: block; width: 100%; margin-top: 12px; padding: 11px;
+  border: 0; border-radius: 10px; background: rgba(255,255,255,.07);
+  color: var(--bf-text); font-weight: 600; font-size: 13px;
+}
+.bf-ss-all:hover { background: rgba(255,255,255,.13); }
+.bf-ss-empty { padding: 28px 10px; text-align: center; color: var(--bf-text-dim); font-size: 14px; line-height: 1.6; }
+
+/* ── Book page: ambient cover wash + related rows ── */
+.bf-detail-ambient {
+  position: absolute; top: 0; left: 0; right: 0; height: 620px;
+  background-image: var(--bf-amb); background-size: cover; background-position: center 30%;
+  filter: blur(64px) saturate(1.6) brightness(.75);
+  transform: scale(1.25); opacity: .55; pointer-events: none; z-index: 0;
+  -webkit-mask-image: linear-gradient(#000 35%, transparent);
+          mask-image: linear-gradient(#000 35%, transparent);
+  animation: bf-amb-in .9s ease both;
+}
+@keyframes bf-amb-in { from { opacity: 0; } }
+body.bf-has-ambient .bookflix-main { isolation: isolate; }
+.bf-detail-wrap { position: relative; z-index: 1; }
+#detailcover { box-shadow: 0 30px 70px rgba(0,0,0,.65), 0 0 0 1px rgba(255,255,255,.06); border-radius: 8px; }
+.bf-related { position: relative; z-index: 1; padding: 8px 0 40px; }
+.bf-related .bookflix-row { margin-top: 18px; }
+.bookflix-card.bf-current .bookflix-card-cover {
+  outline: 2px solid var(--bf-red); outline-offset: 3px;
+}
+.bf-series-num {
+  position: absolute; left: 6px; bottom: 6px;
+  padding: 2px 7px; border-radius: 999px;
+  background: rgba(0,0,0,.72); color: #fff; font-size: 11px; font-weight: 700;
+  backdrop-filter: none;
+}
+
+/* ── Library: compact header + sort/filter chips ── */
+.bookflix-library-head { margin-bottom: 12px !important; align-items: center !important; }
+.bf-icon-btn {
+  margin-left: auto !important; width: 38px; height: 38px; padding: 0 !important;
+  display: inline-flex !important; align-items: center; justify-content: center;
+  border-radius: 50% !important;
+}
+.bf-icon-btn.is-done, .bf-icon-btn.is-error { width: auto; padding: 0 14px !important; border-radius: 999px !important; }
+.bf-chips {
+  display: flex; gap: 8px; margin: 0 0 22px; padding-bottom: 2px;
+  overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.bf-chips::-webkit-scrollbar { display: none; }
+.bf-chip {
+  flex: 0 0 auto; padding: 8px 15px; border-radius: 999px;
+  background: rgba(255,255,255,.08) !important; border: 1px solid rgba(255,255,255,.08) !important;
+  color: var(--bf-text-dim) !important; font-size: 13px; font-weight: 600; line-height: 1.2;
+  transition: background .15s, color .15s, transform .1s;
+}
+.bf-chip:hover { background: rgba(255,255,255,.15) !important; color: var(--bf-text) !important; }
+.bf-chip:active { transform: scale(.94); }
+.bf-chip.bf-chip-on, .bf-chip[aria-pressed="true"] {
+  background: var(--bf-text) !important; color: #141414 !important; border-color: transparent !important;
+}
+.bf-chips .bookflix-hide-read { margin-left: 8px; align-self: auto; }
+
+/* ── Classic /search results page: same grid as the library ── */
+body.search .discover > .row.display-flex {
+  display: grid !important; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 22px 16px; margin: 0 !important;
+}
+body.search .discover .book { width: auto !important; padding: 0 !important; float: none !important; }
+body.search .discover .book .cover { aspect-ratio: 2 / 3; overflow: hidden; border-radius: var(--bf-radius); background: #1e1e1e; }
+body.search .discover .book .cover img { width: 100% !important; height: 100% !important; object-fit: cover; }
+body.search .discover .book .meta { padding-top: 8px; }
+body.search .discover .book .title { font-size: 13px !important; font-weight: 600; line-height: 1.3;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+body.search .discover .book .author, body.search .discover .book .series { font-size: 12px !important; color: var(--bf-text-dim) !important; }
+body.search .discover .book .rating { display: none; }
+body.search .discover > h2 { font-size: 1.4rem !important; margin: 4px 0 18px !important; }
+
+@media (max-width: 768px) {
+  .bf-search-sheet {
+    top: calc(var(--bf-topbar-h) + env(safe-area-inset-top, 0px));
+    bottom: calc(var(--bf-tabbar-h) + var(--bf-safe-bottom));
+    left: 0; width: 100%; max-height: none;
+    transform: translateY(-8px); border-radius: 0; border: 0;
+    border-top: 1px solid var(--bf-border);
+    padding: 12px 14px 20px; background: rgba(17,17,17,.995);
+  }
+  .bf-search-sheet.bf-open { transform: none; }
+  .bf-ss-grid { grid-template-columns: 1fr; }
+  .bf-detail-ambient { height: 520px; }
+  .bookflix-library-head h2 { font-size: 1.35rem; }
+  .bf-chips { margin: 0 -14px 18px; padding: 0 14px 2px; }
+  body.search .discover > .row.display-flex { grid-template-columns: repeat(3, 1fr); gap: 16px 10px; }
+  /* Covers carry translateZ(0) (desktop hover smoothness). On iOS each one
+     becomes its own composited layer inside the scrolling pane, and WebKit
+     paints those layers over the fixed tab bar — covers showed through it.
+     Touch screens have no hover, so drop the promotion on phones. */
+  .bookflix-card-cover, .bookflix-card-cover img,
+  .bookflix-card-lg .bookflix-card-cover img, .discover .cover img {
+    transform: none !important; -webkit-backface-visibility: visible !important;
+  }
+  .bookflix-card:hover { transform: none; }
+  body.search .filterheader { display: none !important; }
+}
+
+/* ── Library explorer (bookflix.js initExplorer) ───────────────────── */
+body.bf-explorer-on .bookflix-library > .bf-chips,
+body.bf-explorer-on .bookflix-library > .bookflix-library-grid:not(.bfx-grid),
+body.bf-explorer-on .bookflix-library-sentinel,
+body.bf-explorer-on .bookflix-main > .pagination,
+body.bf-explorer-on .bookflix-library-count { display: none !important; }
+.bf-surprise { display: none !important; font-size: 18px; }
+body.bf-explorer-on .bf-surprise { display: inline-flex !important; }
+body.bf-explorer-on .bf-surprise + .bf-icon-btn { margin-left: 8px !important; }
+.bf-surprise:active { transform: rotate(-25deg) scale(.9); }
+
+.bfx-bar {
+  display: flex; gap: 8px; align-items: center; margin: 0 0 12px; padding: 2px 0 4px;
+  overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.bfx-bar::-webkit-scrollbar, .bfx-moods-track::-webkit-scrollbar { display: none; }
+.bfx-genres { display: contents; }
+.bfx-sep { flex: 0 0 1px; align-self: stretch; margin: 4px 2px; background: rgba(255,255,255,.14); }
+.bf-chip .bfx-n { margin-left: 6px; font-size: 11px; font-weight: 700; opacity: .55; }
+.bf-chip.zero { opacity: .35; }
+.bfx-filters-btn { position: relative; display: inline-flex !important; align-items: center; gap: 6px; }
+.bfx-ico { font-size: 12px; }
+.bfx-badge {
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+  background: var(--bf-red); color: #fff; font-size: 11px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.bfx-sort-btn { color: var(--bf-text) !important; }
+
+.bfx-moods { margin: 2px 0 14px; }
+.bfx-moods-label { display: block; font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase;
+  color: var(--bf-text-faint); font-weight: 700; margin-bottom: 8px; }
+.bfx-moods-track { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.bfx-mood {
+  flex: 0 0 auto; display: inline-flex; flex-direction: column; align-items: center; gap: 3px;
+  min-width: 78px; padding: 9px 10px 8px; border-radius: 14px;
+  background: linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,255,255,.03));
+  border: 1px solid rgba(255,255,255,.08); color: var(--bf-text-dim);
+  font-size: 12px; font-weight: 600; transition: transform .15s, background .2s, border-color .2s, color .2s;
+}
+.bfx-mood-emo { font-size: 22px; line-height: 1; transition: transform .25s cubic-bezier(.3,1.6,.5,1); }
+.bfx-mood:active { transform: scale(.93); }
+.bfx-mood.on { color: #fff; border-color: rgba(229,9,20,.85);
+  background: linear-gradient(160deg, rgba(229,9,20,.45), rgba(229,9,20,.12)); }
+.bfx-mood.on .bfx-mood-emo { transform: scale(1.18) rotate(-6deg); }
+
+.bfx-summary { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 16px; min-height: 28px; }
+.bfx-count { color: var(--bf-text-dim); font-size: 13px; }
+.bfx-count b { color: var(--bf-text); font-size: 15px; font-variant-numeric: tabular-nums; }
+.bfx-active { display: contents; }
+.bfx-pill {
+  padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: rgba(229,9,20,.18); border: 1px solid rgba(229,9,20,.5); color: #fff;
+}
+.bfx-pill span { opacity: .7; margin-left: 2px; }
+.bfx-clear { margin-left: auto; background: none; border: 0; color: var(--bf-red); font-size: 13px; font-weight: 600; }
+
+.bfx-grid .bookflix-card.bfx-in { animation: bfx-pop .45s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d, 0ms); }
+@keyframes bfx-pop { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+.bfx-sbadge {
+  position: absolute; left: 6px; bottom: 6px; padding: 2px 7px; border-radius: 999px;
+  background: rgba(0,0,0,.72); color: #fff; font-size: 11px; font-weight: 700;
+}
+.bfx-meta { margin-top: 3px; font-size: 12px; color: #f5c518; font-weight: 600; }
+.bfx-empty { text-align: center; padding: 48px 16px; color: var(--bf-text-dim); }
+.bfx-empty-ico { font-size: 44px; margin-bottom: 8px; }
+.bfx-more { height: 1px; }
+::view-transition-group(*) { animation-duration: .38s; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+
+/* Bottom sheet (filters / sort) */
+.bfx-sheet-wrap { position: fixed; inset: 0; z-index: 1100; }
+.bfx-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.6); opacity: 0; transition: opacity .3s; }
+.bfx-sheet {
+  position: absolute; left: 0; right: 0; bottom: 0; max-height: 86%;
+  display: flex; flex-direction: column;
+  background: #1a1a1a; border-radius: 18px 18px 0 0; border-top: 1px solid rgba(255,255,255,.08);
+  box-shadow: 0 -20px 60px rgba(0,0,0,.6);
+  transform: translateY(102%); transition: transform .34s cubic-bezier(.2,.9,.25,1);
+  padding-bottom: var(--bf-safe-bottom, 0px);
+}
+.bfx-sheet-wrap.open .bfx-backdrop { opacity: 1; }
+.bfx-sheet-wrap.open .bfx-sheet { transform: none; }
+.bfx-grab { width: 40px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.25); margin: 9px auto 4px; flex: 0 0 auto; }
+.bfx-sheet-body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4px 18px 0; overscroll-behavior: contain; }
+.bfx-sheet h3 { font-size: 18px; font-weight: 800; color: #fff; margin: 8px 0 12px; }
+.bfx-sheet-head { display: flex; align-items: center; justify-content: space-between; }
+.bfx-reset { background: none; border: 0; color: var(--bf-red); font-weight: 600; font-size: 14px; }
+.bfx-sheet section { padding: 12px 0 14px; border-top: 1px solid rgba(255,255,255,.06); }
+.bfx-sheet h4 { font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--bf-text-faint); margin: 0 0 10px; font-weight: 700; }
+.bfx-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.bfx-o {
+  padding: 10px 6px; border-radius: 12px; border: 1px solid rgba(255,255,255,.1);
+  background: rgba(255,255,255,.05); color: var(--bf-text-dim); font-size: 14px; font-weight: 600; line-height: 1.2;
+  transition: background .15s, color .15s, border-color .15s, transform .1s;
+}
+.bfx-o small { display: block; font-size: 10.5px; font-weight: 500; opacity: .65; margin-top: 3px; }
+.bfx-o.on { background: #fff; color: #141414; border-color: #fff; }
+.bfx-o.zero { opacity: .35; }
+.bfx-o:active { transform: scale(.96); }
+.bfx-wrapchips { display: flex; flex-wrap: wrap; gap: 8px; }
+.bfx-sheet-foot { position: sticky; bottom: 0; padding: 12px 0 14px; background: linear-gradient(transparent, #1a1a1a 30%); }
+.bfx-apply { width: 100%; justify-content: center; padding: 14px !important; font-size: 16px !important; border-radius: 12px !important; }
+.bfx-apply[disabled] { opacity: .5; }
+.bfx-opt {
+  display: flex; width: 100%; align-items: center; justify-content: space-between;
+  padding: 15px 4px; background: none; border: 0; border-top: 1px solid rgba(255,255,255,.06);
+  color: var(--bf-text-dim); font-size: 16px; font-weight: 600; text-align: left;
+}
+.bfx-opt:last-child { margin-bottom: 14px; }
+.bfx-opt .bfx-check { opacity: 0; color: var(--bf-red); font-weight: 900; }
+.bfx-opt.on { color: #fff; }
+.bfx-opt.on .bfx-check { opacity: 1; }
+@media (min-width: 769px) {
+  .bfx-sheet { left: 50%; right: auto; width: 520px; bottom: auto; top: 50%; max-height: 80vh;
+    border-radius: 18px; transform: translate(-50%, -46%) scale(.96); opacity: 0;
+    transition: transform .28s cubic-bezier(.2,.9,.25,1), opacity .2s; }
+  .bfx-sheet-wrap.open .bfx-sheet { transform: translate(-50%, -50%); opacity: 1; }
+  .bfx-grab { display: none; }
+}
+
+/* 🎲 Sorpréndeme spotlight */
+.bfx-spot {
+  position: fixed; inset: 0; z-index: 1100; display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.72); opacity: 0; transition: opacity .3s; padding: 16px;
+}
+.bfx-spot.open { opacity: 1; }
+.bfx-spot-bg {
+  position: absolute; inset: -10%; background-image: var(--bf-amb); background-size: cover; background-position: center;
+  filter: blur(70px) saturate(1.7) brightness(.55); opacity: .9;
+}
+.bfx-spot-card {
+  position: relative; width: min(360px, 100%); text-align: center; color: #fff;
+  transform: translateY(30px) scale(.9); transition: transform .5s cubic-bezier(.2,1.3,.3,1);
+}
+.bfx-spot.open .bfx-spot-card { transform: none; }
+.bfx-spot-kicker { font-size: 12px; letter-spacing: 1.6px; text-transform: uppercase; color: rgba(255,255,255,.75); font-weight: 700; margin-bottom: 14px; }
+.bfx-spot-cover {
+  width: 62%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 10px;
+  box-shadow: 0 30px 70px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.1);
+  animation: bfx-flip .7s cubic-bezier(.2,1.2,.3,1) both;
+}
+@keyframes bfx-flip { from { transform: perspective(900px) rotateY(-70deg) scale(.8); opacity: 0; } }
+.bfx-spot-card h3 { font-size: 22px; font-weight: 800; margin: 18px 0 4px; line-height: 1.15; }
+.bfx-spot-author { color: rgba(255,255,255,.75); font-size: 15px; }
+.bfx-spot-why { margin-top: 8px; font-size: 13px; color: #f5c518; font-weight: 600; }
+.bfx-spot-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; }
+.bfx-spot-tags span { padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.12); font-size: 12px; }
+.bfx-spot-actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; }
+.bfx-spot-x {
+  position: absolute; top: -8px; right: -4px; width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(255,255,255,.14); border: 0; color: #fff; font-size: 22px; line-height: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bfx-grid .bookflix-card.bfx-in, .bfx-spot-cover { animation: none; }
+}
+@media (max-width: 768px) {
+  .bfx-bar, .bfx-moods-track { margin-left: -14px; margin-right: -14px; padding-left: 14px; padding-right: 14px; }
+}
+.bfx-badge[hidden] { display: none; }
+
+/* ── No double render on the library page ──
+   html.bf-js is set by an inline <head> script, so from the very first paint
+   the server's fallback grid/chips are hidden and the explorer's skeleton
+   shows instead (bookflix.js then paints from the phone's cached catalog).
+   Without JS the explorer box is hidden and the server grid stays. */
+html.bf-js .bookflix-library:has(#bf-explorer) > .bf-chips,
+html.bf-js .bookflix-library:has(#bf-explorer) > .bookflix-library-grid:not(.bfx-grid),
+html.bf-js .bookflix-library:has(#bf-explorer) > .bookflix-library-sentinel,
+html.bf-js .bookflix-library:has(#bf-explorer) .bookflix-library-count,
+html.bf-js .bookflix-main:has(#bf-explorer) > .pagination { display: none !important; }
+html:not(.bf-js) #bf-explorer { display: none; }
+html.bf-js .bookflix-library:has(#bf-explorer) .bf-surprise { display: inline-flex !important; }
+html.bf-js .bookflix-library:has(#bf-explorer) .bf-surprise + .bf-icon-btn { margin-left: 8px !important; }
+.bfx-skel-bar { pointer-events: none; }
+.bfx-skel-chip { flex: 0 0 auto; height: 35px; border-radius: 999px; }
+.bfx-skel-grid { margin-top: 14px; }
+.bfx-skel-cover { aspect-ratio: 2 / 3; border-radius: var(--bf-radius, 6px); }
+.bfx-skel-line { height: 12px; border-radius: 4px; margin-top: 10px; width: 85%; }
+.bfx-skel-line.short { width: 55%; margin-top: 6px; }
+.bfx-skel-chip, .bfx-skel-cover, .bfx-skel-line {
+  background: linear-gradient(100deg, rgba(255,255,255,.05) 30%, rgba(255,255,255,.11) 50%, rgba(255,255,255,.05) 70%);
+  background-size: 300% 100%; animation: bfx-shimmer 1.3s linear infinite;
+}
+@keyframes bfx-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }

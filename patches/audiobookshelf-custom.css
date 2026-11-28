@@ -1,0 +1,290 @@
+/* ═══════════════════════════════════════════════════════════════
+   Audiobookshelf — Bookflix dark theme
+   Same palette/tokens as patches/calibre-web-netflix.css so the
+   ebook and audiobook fronts read as one product, not two.
+   Apply: ABS Settings → General → Custom CSS → paste & save
+   (auto-applied already via patches/audiobookshelf-theme.js)
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  --bf-bg:           #111111;
+  --bf-surface:      #181818;
+  --bf-surface-2:    #1c1c1c;
+  --bf-surface-3:    #222222;
+  --bf-line:         rgba(255,255,255,0.08);
+  --bf-line-soft:    rgba(255,255,255,0.14);
+  --bf-accent:       #e50914;
+  --bf-accent-hover: #f40612;
+  --bf-text:         #ffffff;
+  --bf-muted:        rgba(255,255,255,0.60);
+  --bf-faint:        rgba(255,255,255,0.36);
+  --bf-warn:         #ffd060;
+  --bf-error:        #ff8080;
+  --bf-radius:       6px;
+}
+
+/* ── ABS's own Tailwind v4 design tokens ────────────────────────
+   Audiobookshelf now ships its UI on Tailwind v4 (@theme custom
+   properties), so most components read their color straight from
+   these vars — overriding them here cascades through the sidebar,
+   buttons, active states, etc. without having to chase ABS's own
+   class names (which change across versions and did break the
+   previous version of this file — see docs/TROUBLESHOOTING.md-style
+   note: verified live against ghcr.io/advplyr/audiobookshelf:latest,
+   inspect the DOM again after an ABS upgrade if colors regress). */
+:root {
+  --color-bg: var(--bf-bg) !important;
+  --color-primary: var(--bf-surface) !important;
+  --color-accent: var(--bf-accent) !important;
+  --bookshelf-divider-bg: var(--bf-surface) !important;
+  --bookshelf-texture-img: none !important;
+  --radius-sm: .375rem !important;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif !important;
+}
+
+/* ABS hardcodes its "selected/active" accent as literal Tailwind
+   yellow-400 in several components (nav active-bar, selected list
+   items, sort-direction icon) instead of the --color-accent token
+   above — sweep those to red too so the accent is consistent. */
+.bg-yellow-400     { background-color: var(--bf-accent) !important; }
+.text-yellow-400   { color: var(--bf-accent) !important; }
+.border-yellow-400 { border-color: var(--bf-accent) !important; }
+
+/* ── Base ────────────────────────────────────────────────────── */
+html, body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif !important;
+  -webkit-font-smoothing: antialiased !important;
+  background: var(--bf-bg) !important;
+  color: var(--bf-text) !important;
+}
+
+h1, h2, h3, h4, h5, h6,
+.font-semibold, .font-bold, .font-extrabold {
+  font-family: inherit !important;
+  font-weight: 700 !important;
+}
+
+/* ── App shell ───────────────────────────────────────────────── */
+#app, #__nuxt, #app > div {
+  background: var(--bf-bg) !important;
+}
+
+/* ── Top app bar ─────────────────────────────────────────────── */
+.app-bar, [class*="app-bar"] {
+  background: rgba(17,17,17,0.94) !important;
+  border-bottom: 1px solid var(--bf-line) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+}
+
+/* ── Side navigation ─────────────────────────────────────────── */
+#side-nav, .side-nav, nav#side-nav {
+  background: #0d0d0d !important;
+  border-right: 1px solid var(--bf-line) !important;
+}
+
+/* Nav links — default */
+#side-nav a, .side-nav a {
+  color: var(--bf-muted) !important;
+  border-radius: var(--bf-radius) !important;
+  transition: background 120ms ease, color 120ms ease !important;
+}
+#side-nav a:hover, .side-nav a:hover {
+  background: rgba(255,255,255,0.05) !important;
+  color: var(--bf-text) !important;
+}
+
+/* Nav links — active tab */
+#side-nav a.router-link-active, .side-nav a.router-link-active,
+#side-nav a.nuxt-link-active, .side-nav a.nuxt-link-active {
+  background: rgba(229,9,20,0.10) !important;
+  color: var(--bf-text) !important;
+  border-left: 3px solid var(--bf-accent) !important;
+}
+
+/* Main content backgrounds */
+.bg-bg, [class*="bg-bg"], main, .main, #content, #main-content {
+  background: var(--bf-bg) !important;
+}
+.bg-primary, .bg-primary-dark { background: var(--bf-surface) !important; }
+
+/* ── Bookshelf toolbar ───────────────────────────────────────── */
+.bookshelf-toolbar, [id*="bookshelf"] > .toolbar, [class*="bookshelf-toolbar"], [class*="shelf-toolbar"] {
+  background: rgba(17,17,17,0.85) !important;
+  border-bottom: 1px solid var(--bf-line) !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+/* ── Library items (books / podcasts) ────────────────────────── */
+.library-item, [class*="library-item"] {
+  border-radius: var(--bf-radius) !important;
+  overflow: hidden !important;
+  transition: transform .2s cubic-bezier(.34,1.2,.64,1), box-shadow .2s !important;
+}
+.library-item:hover, [class*="library-item"]:hover {
+  transform: translateY(-5px) scale(1.03) !important;
+  box-shadow: 0 14px 36px rgba(0,0,0,.8), 0 0 0 2px rgba(229,9,20,.55) !important;
+}
+
+/* Cover images */
+.covers-book-cover img, [class*="covers"] img, [class*="cover"] img {
+  border-radius: 4px !important;
+}
+
+/* Titles / authors under covers */
+.library-item .title, .library-item .author,
+.library-item p, .library-item span {
+  font-family: inherit !important;
+}
+
+/* ── Panels / cards / list rows ──────────────────────────────── */
+.rounded-lg, .rounded-xl, .rounded-2xl {
+  border: 1px solid var(--bf-line) !important;
+}
+
+/* ── Modals ──────────────────────────────────────────────────── */
+.modal-bg, [class*="modal-bg"] {
+  background: rgba(0,0,0,0.78) !important;
+  backdrop-filter: blur(8px) !important;
+}
+[class*="modal"] .bg-bg, [class*="modal"] > div {
+  background: #1a1a1a !important;
+  border: 1px solid var(--bf-line) !important;
+  border-radius: 8px !important;
+}
+
+/* ── Audio player bar ────────────────────────────────────────── */
+.audio-player, #audio-player, [id="audio-player"] {
+  background: rgba(17,17,17,0.97) !important;
+  border-top: 1px solid var(--bf-line) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+}
+
+/* Player track (progress bar) */
+.player-track-bar {
+  background: var(--bf-line) !important;
+}
+.player-track-bar .progress,
+.player-track-bar [class*="fill"],
+.player-track-bar [class*="progress"] {
+  background: var(--bf-accent) !important;
+}
+
+/* ── Buttons ─────────────────────────────────────────────────── */
+.ui-btn {
+  border-radius: var(--bf-radius) !important;
+  font-weight: 600 !important;
+  transition: transform 120ms ease, box-shadow 120ms ease !important;
+}
+.ui-btn:hover { transform: translateY(-1px) !important; }
+
+/* Primary / success button (ABS uses green by default — override to red) */
+.ui-btn.bg-success,
+.ui-btn[class*="bg-success"],
+button.bg-success,
+[class*="bg-success"] {
+  background: var(--bf-accent) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+  box-shadow: 0 6px 18px rgba(229,9,20,0.25) !important;
+}
+.ui-btn.bg-success:hover, [class*="bg-success"]:hover { background: var(--bf-accent-hover) !important; }
+
+/* Icon buttons */
+.ui-icon-btn { border-radius: var(--bf-radius) !important; }
+
+/* ── Inputs / selects / textareas ─────────────────────────────── */
+input:not([type=range]):not([type=checkbox]):not([type=radio]):not([class*="hidden"]),
+select,
+textarea {
+  background: rgba(255,255,255,0.07) !important;
+  border: 1px solid var(--bf-line) !important;
+  color: var(--bf-text) !important;
+  border-radius: var(--bf-radius) !important;
+  transition: border-color 120ms !important;
+}
+input:not([type=range]):not([type=checkbox]):not([type=radio]):focus,
+select:focus,
+textarea:focus {
+  border-color: rgba(255,255,255,0.28) !important;
+  box-shadow: none !important;
+  outline: none !important;
+  background: rgba(255,255,255,0.10) !important;
+}
+input::placeholder, textarea::placeholder {
+  color: var(--bf-faint) !important;
+}
+
+/* ── Dropdown menus ──────────────────────────────────────────── */
+[class*="dropdown"], [class*="context-menu"], [class*="menu-item-list"] {
+  background: #1e1e1e !important;
+  border: 1px solid var(--bf-line) !important;
+  border-radius: var(--bf-radius) !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.7) !important;
+}
+
+/* ── Progress indicators ─────────────────────────────────────── */
+[class*="progress-bar"]:not([class*="track"]) {
+  background: var(--bf-accent) !important;
+  border-radius: 999px !important;
+}
+[class*="progress-track"], [class*="track-bar"] {
+  background: var(--bf-line) !important;
+  border-radius: 999px !important;
+}
+
+/* ── Notifications / toasts ─────────────────────────────────────
+   Kept distinct from the accent red so an error toast doesn't just
+   read as "more brand red" — same warn/error hues as Calibre-Web. */
+[class*="toast"], [class*="notification"], [class*="snack"] {
+  background: #1e1e1e !important;
+  border: 1px solid var(--bf-line) !important;
+  border-radius: var(--bf-radius) !important;
+  color: var(--bf-text) !important;
+}
+
+/* ── Series / collection labels ──────────────────────────────── */
+.series-sequence-label, [class*="sequence-label"],
+[class*="series-label"], [class*="type-label"] {
+  background: rgba(229,9,20,0.12) !important;
+  border: 1px solid rgba(229,9,20,0.3) !important;
+  color: #ff6a6f !important;
+  border-radius: var(--bf-radius) !important;
+  font-size: 10px !important;
+  letter-spacing: 0.04em !important;
+}
+
+/* ── Badges (unread / count) ─────────────────────────────────── */
+[class*="badge"], [class*="count-badge"] {
+  background: var(--bf-accent) !important;
+  color: #fff !important;
+  border-radius: 999px !important;
+}
+
+/* ── Scrollbars ──────────────────────────────────────────────── */
+::-webkit-scrollbar          { width: 6px; height: 6px; }
+::-webkit-scrollbar-track    { background: transparent; }
+::-webkit-scrollbar-thumb    { background: rgba(255,255,255,0.14); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.24); }
+*  { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.14) transparent; }
+
+/* ── Tables (details / episode list) ────────────────────────── */
+table { border-collapse: collapse !important; }
+th {
+  background: rgba(255,255,255,0.04) !important;
+  color: var(--bf-muted) !important;
+  font-size: 11px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.07em !important;
+  font-weight: 700 !important;
+  border-bottom: 1px solid var(--bf-line) !important;
+}
+td { border-bottom: 1px solid var(--bf-line) !important; }
+tr:hover td { background: rgba(255,255,255,0.04) !important; }
+
+/* ── Loading spinner override ────────────────────────────────── */
+#nuxt-loading > div {
+  border-color: var(--bf-line) !important;
+  border-left-color: var(--bf-accent) !important;
+}

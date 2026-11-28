@@ -1,0 +1,347 @@
+{% import 'image.html' as image %}
+{% extends is_xhr|yesno("fragment.html", "layout.html") %}
+
+{% block header %}
+  <meta property="og:type" content="book" />
+  <meta property="og:title" content="{{ entry.title|truncate(35) }}" />
+  {% if entry.comments|length > 0 and entry.comments[0].text|length > 0 %}
+    <meta property="og:description" content="{{ entry.comments[0].text|striptags|truncate(65) }}" />
+    <meta property="og:image" content="{{ url_for('web.get_cover', book_id=entry.id, resolution='og', c=entry|last_modified) }}" />
+  {% endif %}
+{% endblock %}
+
+{% block body %}
+<div class="bf-detail-wrap">
+
+  {# ── Cover ── #}
+  <div class="bf-detail-cover">
+    <img id="detailcover"
+         title="{{ entry.title }}"
+         src="{{ url_for('web.get_cover', book_id=entry.id, resolution='og', c=entry|last_modified) }}"
+         alt="{{ entry.title }}">
+  </div>
+
+  {# ── Info column ── #}
+  <div class="bf-detail-info">
+
+    {# Series label #}
+    <div class="bf-detail-series">
+      {% if entry.series|length > 0 %}
+        LIBRO {{ entry.series_index|formatfloat(2) }} DE
+        <a href="{{ url_for('web.books_list', data='series', sort_param='stored', book_id=entry.series[0].id) }}">
+          {{ entry.series[0].name|upper }}
+        </a>
+      {% endif %}
+    </div>
+
+    {# Title #}
+    <h1 class="bf-detail-title">{{ entry.title }}</h1>
+
+    {# Author #}
+    <div class="bf-detail-author">
+      {% for author in entry.ordered_authors %}
+        <a href="{{ url_for('web.books_list', data='author', sort_param='stored', book_id=author.id) }}">
+          {{ author.name.replace('|',',') }}
+        </a>{% if not loop.last %} &amp; {% endif %}
+      {% endfor %}
+      <span class="bf-author-arrow">›</span>
+    </div>
+
+    {# Rating #}
+    {% if entry.ratings|length > 0 %}
+    <div class="bf-detail-rating">
+      {% for i in range((entry.ratings[0].rating / 2)|int) %}
+        <span class="glyphicon glyphicon-star bf-star-on"></span>
+      {% endfor %}
+      {% for i in range(5 - (entry.ratings[0].rating / 2)|int) %}
+        <span class="glyphicon glyphicon-star-empty bf-star-off"></span>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {# Hardcover rating / page count — synced periodically into calibre
+       custom columns, see scripts/media/calibre_hardcover_rating_sync.py #}
+    {% set hc = namespace(rating=none, count=0, pages=0) %}
+    {% for c in cc %}
+      {% if c.label == 'hardcover_rating' and entry['custom_column_' ~ c.id]|length > 0 %}
+        {% set hc.rating = entry['custom_column_' ~ c.id][0].value %}
+      {% elif c.label == 'hardcover_ratings_count' and entry['custom_column_' ~ c.id]|length > 0 %}
+        {% set hc.count = entry['custom_column_' ~ c.id][0].value or 0 %}
+      {% elif c.label == 'hardcover_pages' and entry['custom_column_' ~ c.id]|length > 0 %}
+        {% set hc.pages = entry['custom_column_' ~ c.id][0].value or 0 %}
+      {% endif %}
+    {% endfor %}
+    {# ~1.2 min/page (≈250 wpm at ≈300 words/page) — a rough estimate, not a
+       per-book measurement. #}
+    {% set hc_read_minutes = (hc.pages * 1.2)|round|int %}
+    {% if hc.rating %}
+    <div class="bf-rating-badge">
+      <span class="glyphicon glyphicon-star bf-rating-star"></span>
+      <span class="bf-rating-value">{{ '%.2f'|format(hc.rating) }}</span>
+      {% if hc.count %}<span class="bf-rating-count">({{ '{:,}'.format(hc.count).replace(',', '.') }})</span>{% endif %}
+      <span class="bf-rating-source">Hardcover</span>
+    </div>
+    {% endif %}
+
+    {# Action buttons — below author/rating, left-aligned #}
+    <div class="bf-detail-actions">
+      {% if current_user.role_download() and entry.data|length %}
+        {% if entry.data|length == 1 %}
+          <a href="{{ url_for('web.download_link', book_id=entry.id,
+                              book_format=entry.data[0].format|lower,
+                              anyname=entry.id|string+'.'+entry.data[0].format|lower) }}"
+             id="bf-dl-btn"
+             class="bf-action-btn primary bf-dl-link"
+             data-share-title="{{ entry.title }}">
+            <span class="glyphicon glyphicon-download"></span> Descargar
+          </a>
+        {% else %}
+          <div class="btn-group">
+            <button id="bf-dl-btn" type="button"
+                    class="bf-action-btn primary dropdown-toggle"
+                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+              <span class="glyphicon glyphicon-download"></span> Descargar
+              <span class="caret"></span>
+            </button>
+            <ul class="dropdown-menu bf-dropdown-menu" aria-labelledby="bf-dl-btn">
+              {% for fmt in entry.data %}
+                <li>
+                  <a href="{{ url_for('web.download_link', book_id=entry.id,
+                                      book_format=fmt.format|lower,
+                                      anyname=entry.id|string+'.'+fmt.format|lower|replace('kepub','kepub.epub')) }}"
+                     class="bf-dl-link" data-share-title="{{ entry.title }}">
+                    {{ fmt.format }} ({{ fmt.uncompressed_size|filesizeformat }})
+                  </a>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+      {% endif %}
+
+      {% if current_user.role_download() and current_user.kindle_mail and entry.email_share_list %}
+        {% if entry.email_share_list|length == 1 %}
+          <button id="sendbtn"
+                  class="bf-action-btn outline sendbtn-form"
+                  data-href="{{ url_for('web.send_to_ereader', book_id=entry.id,
+                                        book_format=entry.email_share_list[0]['format'],
+                                        convert=entry.email_share_list[0]['convert']) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <span class="glyphicon glyphicon-send"></span> Enviar a Kindle
+          </button>
+        {% else %}
+          <div class="btn-group">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button id="sendbtn2" type="button"
+                    class="bf-action-btn outline dropdown-toggle"
+                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+              <span class="glyphicon glyphicon-send"></span> Enviar a Kindle
+              <span class="caret"></span>
+            </button>
+            <ul class="dropdown-menu bf-dropdown-menu" aria-labelledby="send-to-ereader">
+              {% for fmt in entry.email_share_list %}
+                <li>
+                  <a class="sendbtn-form"
+                     data-href="{{ url_for('web.send_to_ereader', book_id=entry.id,
+                                           book_format=fmt['format'], convert=fmt['convert']) }}">
+                    {{ fmt['text'] }}
+                  </a>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+      {% endif %}
+
+      {% if entry.reader_list and current_user.role_viewer() %}
+        <a href="{{ url_for('web.read_book', book_id=entry.id, book_format=entry.reader_list[0]) }}"
+           id="readbtn" target="_blank" class="bf-action-btn outline">
+          <span class="glyphicon glyphicon-book"></span> Leer
+        </a>
+      {% endif %}
+    </div>{# /.bf-detail-actions #}
+
+    {# Tagline — first sentence of description #}
+    {% if entry.comments|length > 0 and entry.comments[0].text|length > 0 %}
+      <p class="bf-detail-tagline">{{ entry.comments[0].text|striptags|truncate(140) }}</p>
+    {% endif %}
+
+    {# Format + identifier tags #}
+    {% if entry.data|length > 0 or entry.identifiers|length > 0 %}
+    <div class="bf-detail-tags">
+      {% for fmt in entry.data %}
+        <span class="bf-tag">{{ fmt.format|lower }}</span>
+      {% endfor %}
+      {% for ident in entry.identifiers %}
+        <a href="{{ ident|escape }}" target="_blank" class="bf-tag">{{ ident.format_type() }}</a>
+      {% endfor %}
+      {% for tag in entry.tags %}
+        <a href="{{ url_for('web.books_list', data='category', sort_param='stored', book_id=tag.id) }}"
+           class="bf-tag">{{ tag.name }}</a>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {# Metadata grid #}
+    {% set has_meta = entry.data|length > 0 or entry.identifiers|length > 0 or entry.publishers|length > 0 %}
+    {% if has_meta or hc.pages > 0 or (entry.pubdate|string)[:10] != '0101-01-01' %}
+    <div class="bf-meta-grid">
+      {% if hc.pages > 0 %}
+      <div class="bf-meta-box">
+        <span class="bf-meta-icon glyphicon glyphicon-file"></span>
+        <span class="bf-meta-label">PÁGINAS</span>
+        <span class="bf-meta-value">{{ hc.pages }}</span>
+      </div>
+      <div class="bf-meta-box">
+        <span class="bf-meta-icon glyphicon glyphicon-time"></span>
+        <span class="bf-meta-label">LECTURA</span>
+        <span class="bf-meta-value">
+          {% if hc_read_minutes >= 60 %}{{ (hc_read_minutes // 60) }} h {{ '%02d'|format(hc_read_minutes % 60) }} min
+          {% else %}~{{ hc_read_minutes }} min{% endif %}
+        </span>
+      </div>
+      {% endif %}
+
+      {% if entry.data|length > 0 %}
+      <div class="bf-meta-box">
+        <span class="bf-meta-icon glyphicon glyphicon-book"></span>
+        <span class="bf-meta-label">FORMATO</span>
+        <span class="bf-meta-value">{{ entry.data|map(attribute='format')|join(', ') }}</span>
+      </div>
+      {% endif %}
+
+      {# Find ISBN specifically #}
+      {% set isbn = namespace(val='', href='') %}
+      {% for ident in entry.identifiers %}
+        {% if ident.format_type()|lower == 'isbn' and not isbn.val %}
+          {% set isbn.val = ident.val %}
+          {% set isbn.href = ident|escape %}
+        {% endif %}
+      {% endfor %}
+      {% if isbn.val %}
+      <div class="bf-meta-box">
+        <span class="bf-meta-icon glyphicon glyphicon-barcode"></span>
+        <span class="bf-meta-label">ISBN</span>
+        <span class="bf-meta-value">{{ isbn.val }}</span>
+      </div>
+      {% endif %}
+
+      {% if entry.publishers|length > 0 %}
+      <div class="bf-meta-box">
+        <span class="bf-meta-icon glyphicon glyphicon-home"></span>
+        <span class="bf-meta-label">EDITORIAL</span>
+        <span class="bf-meta-value">{{ entry.publishers[0].name.split(',')[0]|trim }}</span>
+      </div>
+      {% endif %}
+
+      {% if (entry.pubdate|string)[:10] != '0101-01-01' %}
+      <div class="bf-meta-box">
+        <span class="bf-meta-icon glyphicon glyphicon-calendar"></span>
+        <span class="bf-meta-label">PUBLICADO</span>
+        <span class="bf-meta-value">{{ entry.pubdate|formatdate }}</span>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {# Synopsis #}
+    {% if entry.comments|length > 0 and entry.comments[0].text|length > 0 %}
+    <div class="bf-synopsis">
+      <h3 class="bf-synopsis-head">
+        <span class="glyphicon glyphicon-book"></span> SINOPSIS
+      </h3>
+      <div class="bf-synopsis-body" id="bf-synopsis-body">
+        {{ entry.comments[0].text|safe }}
+      </div>
+    </div>
+    {% endif %}
+
+    {# Read / Archive status #}
+    {% if not current_user.is_anonymous %}
+    <div class="bf-detail-status">
+      <form id="have_read_form" action="{{ url_for('web.toggle_read', book_id=entry.id) }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="bf-toggle-label">
+          <input id="have_read_cb"
+                 data-checked="{{ _('Mark As Unread') }}" data-unchecked="{{ _('Mark As Read') }}"
+                 type="checkbox" {% if entry.read_status %}checked{% endif %}>
+          <span>{{ _('Read') }}</span>
+        </label>
+      </form>
+    </div>
+    {% endif %}
+
+    {# Add to shelf #}
+    {% if current_user.is_authenticated and (current_user.shelf.all() or g.shelves_access) %}
+    <div class="bf-detail-shelves" id="shelf-actions">
+      <div class="btn-group">
+        <button id="add-to-shelf" type="button"
+                class="bf-shelf-btn dropdown-toggle"
+                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+          <span class="glyphicon glyphicon-list"></span> {{ _('Add to shelf') }}
+          <span class="caret"></span>
+        </button>
+        <ul id="add-to-shelves" class="dropdown-menu bf-dropdown-menu" aria-labelledby="add-to-shelf">
+          {% for shelf in g.shelves_access %}
+            {% if not shelf.id in books_shelfs and (not shelf.is_public or current_user.role_edit_shelfs()) %}
+            <li>
+              <a data-href="{{ url_for('shelf.add_to_shelf', book_id=entry.id, shelf_id=shelf.id) }}"
+                 data-remove-href="{{ url_for('shelf.remove_from_shelf', book_id=entry.id, shelf_id=shelf.id) }}"
+                 data-shelf-action="add">
+                {{ shelf.name }}{% if shelf.is_public %} {{ _('(Public)') }}{% endif %}
+              </a>
+            </li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+      </div>
+      <div id="remove-from-shelves" class="bf-shelf-remove-list">
+        {% if books_shelfs %}
+          {% for shelf in g.shelves_access %}
+            {% if shelf.id in books_shelfs %}
+              <a data-href="{{ url_for('shelf.remove_from_shelf', book_id=entry.id, shelf_id=shelf.id) }}"
+                 data-add-href="{{ url_for('shelf.add_to_shelf', book_id=entry.id, shelf_id=shelf.id) }}"
+                 class="bf-shelf-remove-item" data-shelf-action="remove">
+                <span {% if not shelf.is_public or current_user.role_edit_shelfs() %}class="glyphicon glyphicon-remove"{% endif %}></span>
+                {{ shelf.name }}{% if shelf.is_public %} {{ _('(Public)') }}{% endif %}
+              </a>
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+      </div>
+      <div id="shelf-action-errors" role="alert"></div>
+    </div>
+    {% endif %}
+
+    {# Edit / Delete (admin) #}
+    {% if current_user.role_edit() %}
+    <div class="bf-detail-admin">
+      <a href="{{ url_for('edit-book.show_edit_book', book_id=entry.id) }}"
+         class="bf-shelf-btn" id="edit_book">
+        <span class="glyphicon glyphicon-edit"></span> {{ _('Edit Metadata') }}
+      </a>
+    </div>
+    {% endif %}
+
+  </div>{# /.bf-detail-info #}
+</div>{# /.bf-detail-wrap #}
+{% endblock %}
+
+{% block js %}
+<script type="text/template" id="template-shelf-add">
+  <li>
+    <a data-href="<%= add %>" data-remove-href="<%= remove %>" data-shelf-action="add">
+      <%= content %>
+    </a>
+  </li>
+</script>
+<script type="text/template" id="template-shelf-remove">
+  <a data-href="<%= remove %>" data-add-href="<%= add %>"
+     class="bf-shelf-remove-item" data-shelf-action="remove">
+    <span class="glyphicon glyphicon-remove"></span> <%= content %>
+  </a>
+</script>
+<script src="{{ url_for('static', filename='js/details.js') }}"></script>
+<script src="{{ url_for('static', filename='js/fullscreen.js') }}"></script>
+<script type="text/javascript"></script>
+{% endblock %}

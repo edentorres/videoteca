@@ -1,0 +1,21 @@
+{
+  "_doc": "Reglas de jellyfin_collections.py. Cada regla es una coleccion de Jellyfin que el job crea y mantiene sola (agrega/saca peliculas a medida que cambia la libreria). Moonfin muestra cada coleccion como fila: Settings > Appearance > Home Screen > Rows > Collections. Campos: any_genres (alguno), all_genres (todos), exclude_genres, any_tags / exclude_tags (keywords de TMDb, en minuscula), title_regex (any_tags y title_regex son OR entre si; todo lo demas es AND), min_rating (CommunityRating 0-10), min_year / max_year, min_items (si matchean menos, la coleccion no se crea / se borra). Generos en ingles: los nombres en espanol se traducen solos (GENRE_ALIASES en el script). Renombrar una regla = coleccion nueva y la vieja se borra (solo las que creo este job).",
+  "collections": [
+    {"name": "Terror", "any_genres": ["Horror"]},
+    {"name": "Acción", "any_genres": ["Action"]},
+    {"name": "Comedias románticas", "all_genres": ["Comedy", "Romance"]},
+    {"name": "Ciencia ficción", "any_genres": ["Science Fiction"]},
+    {"name": "Thrillers y suspenso", "any_genres": ["Thriller"], "exclude_genres": ["Horror"]},
+    {"name": "Policiales", "any_genres": ["Crime"]},
+    {"name": "Animadas y en familia", "any_genres": ["Animation", "Family"], "exclude_genres": ["Horror"]},
+    {"name": "Basadas en libros", "any_tags": ["based on novel or book"]},
+    {"name": "Navidad",
+     "_note": "El keyword 'christmas' solo no sirve: TMDb se lo pone a Harry Potter, In Bruges, etc. por una escena. Se usan los keywords especificos + el titulo.",
+     "any_tags": ["christmas eve", "christmas party", "christmas horror", "holiday comedy",
+                  "christmas tree", "christmas parade", "christmas music", "santa claus"],
+     "title_regex": "(?i)christmas|navidad|xmas|santa claus|grinch",
+     "min_items": 3},
+    {"name": "Las mejor puntuadas", "min_rating": 7.8},
+    {"name": "Documentales", "any_genres": ["Documentary"]}
+  ]
+}

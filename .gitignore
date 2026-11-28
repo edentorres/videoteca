@@ -1,0 +1,43 @@
+# Secretos y config local -- nunca committear
+.env
+.env.*
+!.env.example
+
+# Config generada por cada servicio en el primer arranque
+/config/*
+!/config/.gitkeep-note.md
+
+# Datos: nunca viven en el repo (anclado a la raíz -- HOST_DATA_ROOT debería ser un path
+# absoluto externo de todas formas, esto es solo un resguardo si alguien lo deja relativo)
+/data/
+/media/
+/downloads/
+
+# Claves, certificados
+*.key
+*.pem
+wg*.conf
+secrets/
+
+# Bases de datos (config generada, no fuente)
+*.db
+*.db-wal
+*.db-shm
+
+# Sistema
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+
+# Cookies de sesión sueltas (ej. curl -c contra una app a mano)
+*.cookies
+
+# Basura de sesión en la raíz del repo (dumps de SQL contra un *arr, JSON de debug,
+# redirects a "nul" desde un shell POSIX en vez de /dev/null -- ver CLAUDE.md)
+/nul
+/*.sql
+/tmp_*.json
+
+# Log del arranque automatico (windows/start-stack.ps1)
+/logs/

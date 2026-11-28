@@ -1,0 +1,98 @@
+services:
+  media-ops:
+    # Tareas programadas livianas: colecciones automáticas de Jellyfin (filas del
+    # home de Moonfin) y export de lo visto a un CSV importable en Letterboxd.
+    image: python:3.12-slim@sha256:57cd7c3a7a273101a6485ba99423ee568157882804b1124b4dd04266317710de
+    container_name: media-ops
+    networks: [media]
+    profiles: ["automation"]
+    cpus: 0.35
+    mem_limit: 320m
+    pids_limit: 160
+    working_dir: /app
+    command: python -u /app/media_ops_runner.py
+    environment:
+      - TZ=${TZ}
+      - JELLYFIN_URL=http://jellyfin:8096
+      - JELLYFIN_API_KEY=${JELLYFIN_API_KEY:-}
+      - JELLYFIN_USERNAME=${JELLYFIN_USERNAME:-}
+      # La imagen de Jellyfin guarda la DB en /config/data/data/.
+      - JELLYFIN_DB_PATH=/jellyfin-data/data/data/jellyfin.db
+      - LETTERBOXD_USERNAME=${LETTERBOXD_USERNAME:-}
+      - NTFY_URL=${NTFY_URL:-}
+      - NTFY_TOPIC=${NTFY_TOPIC:-}
+      - NTFY_TOKEN=${NTFY_TOKEN:-}
+      - LOOP_SLEEP_SECONDS=5
+      - HEARTBEAT_FILE=/tmp/media_ops_heartbeat
+    volumes:
+      - ../scripts/media-ops:/app:ro
+      - ${HOST_CONFIG_ROOT_WIN:-${HOST_CONFIG_ROOT}}/config/jellyfin:/jellyfin-data:ro
+      - ${HOST_CONFIG_ROOT_WIN:-${HOST_CONFIG_ROOT}}/state/media-ops:/root/.local/state/media-ops
+      - ${HOST_CONFIG_ROOT_WIN:-${HOST_CONFIG_ROOT}}/config/media-ops:/root/.config/media-ops
+    depends_on:
+      - jellyfin
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import os,time; p='/tmp/media_ops_heartbeat'; exit(0) if os.path.exists(p) and time.time()-os.path.getmtime(p) < 180 else exit(1)\""]
+      interval: 30s
+      timeout: 10s
+      retries: 6
+      start_period: 40s
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  config-backup:
+    # Backup nocturno del /config de cada app + metadata.db de Calibre al disco de
+    # datos. SQLite via la API de backup online (consistente con las apps andando).
+    # Restore: docs/OPERATIONS.md.
+    image: python:3.12-slim@sha256:57cd7c3a7a273101a6485ba99423ee568157882804b1124b4dd04266317710de
+    container_name: config-backup
+    networks: [media]
+    cpus: 0.5
+    mem_limit: 256m
+    pids_limit: 64
+    command: ["python", "-u", "/app/config_backup.py"]
+    environment:
+      - TZ=${TZ}
+      - BACKUP_HOUR=${BACKUP_HOUR:-4}
+      - BACKUP_KEEP_DAILY=${BACKUP_KEEP_DAILY:-7}
+      - BACKUP_KEEP_WEEKLY=${BACKUP_KEEP_WEEKLY:-4}
+      - BACKUP_EXTRA_DBS=/library/metadata.db=calibre-library-metadata.db
+      - NTFY_URL=${NTFY_URL:-}
+      - NTFY_TOPIC=${NTFY_TOPIC:-}
+      - NTFY_TOKEN=${NTFY_TOKEN:-}
+    volumes:
+      - ../scripts/backup:/app:ro
+      # SQLite se abre en mode=ro; el mount es rw porque leer una DB en modo WAL
+      # necesita crear/actualizar el -shm.
+      - type: bind
+        source: ${HOST_CONFIG_ROOT_WIN:-${HOST_CONFIG_ROOT}}
+        target: /src
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${HOST_DATA_ROOT_WIN:-${HOST_DATA_ROOT}}/media/books/ebooks
+        target: /library
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${HOST_DATA_ROOT_WIN:-${HOST_DATA_ROOT}}/backups/config
+        target: /backups
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import json,time; s=json.load(open('/tmp/config_backup_status.json')); exit(0 if s['ok'] and time.time()-s['at'] < 26*3600 else 1)\""]
+      interval: 10m
+      timeout: 10s
+      retries: 2
+      start_period: 30m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

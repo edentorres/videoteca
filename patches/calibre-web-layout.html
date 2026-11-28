@@ -1,0 +1,362 @@
+{% from 'modal_dialogs.html' import restrict_modal, delete_book, filechooser_modal, delete_confirm_modal, change_confirm_modal %}
+{% import 'image.html' as image %}
+<!DOCTYPE html>
+<html lang="{{ current_user.locale }}">
+  <head>
+    <title>{{instance}} | {{title}}</title>
+    <meta charset="utf-8">
+    {# Before any CSS: lets netflix.css hide the no-JS fallback grid on the very
+       first paint, so the explorer page never flashes the old layout. #}
+    <script>document.documentElement.classList.add("bf-js")</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    {# "black", not "black-translucent": iOS 18 standalone apps size the layout
+       viewport as screen minus status bar even when translucent, so with
+       black-translucent the bottom ~68pt were never painted (dead strip
+       under the tab bar). Opaque status bar = viewport and drawing agree.
+       iOS reads this at install: re-add the home-screen icon after changing. #}
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="Bookflix">
+    <meta name="theme-color" content="#111111">
+    <link rel="manifest" href="/manifest.webmanifest">
+    {% if g.google_site_verification|length > 0 %}
+      <meta name="google-site-verification" content="{{g.google_site_verification}}">
+    {% endif %}
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}?v=1">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link href="{{ url_for('static', filename='css/libs/bootstrap.min.css') }}" rel="stylesheet" media="screen">
+    {% block header %}{% endblock %}
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet" media="screen">
+    <link href="{{ url_for('static', filename='css/upload.css') }}?v=1" rel="stylesheet" media="screen">
+    {% if g.current_theme == 1 %}
+       <link href="{{ url_for('static', filename='css/caliBlur.css') }}" rel="stylesheet" media="screen">
+       <link href="{{ url_for('static', filename='css/caliBlur_override.css') }}" rel="stylesheet" media="screen">
+    {% endif %}
+    <link href="{{ url_for('static', filename='css/netflix.css') }}?v=40" rel="stylesheet" media="screen">
+  </head>
+  <body class="{{ page }} {{ bodyClass }}{% if g.current_theme == 1 %} blur{% endif %}" data-text="{{_('Home')}}" data-textback="{{_('Back')}}">
+
+    {# ── Top bar ── #}
+    <div class="navbar navbar-default navbar-static-top bookflix-topbar" role="navigation">
+      <div class="container-fluid">
+        <div class="navbar-header">
+          <a class="navbar-brand" href="{{url_for('web.index')}}"></a>
+        </div>
+
+        {% if g.current_theme == 1 %}
+          <div class="home-btn"><a class="home-btn-tooltip" href="{{url_for("web.index", page=1)}}" data-toggle="tooltip" title="" data-placement="bottom" data-original-title="Home"></a></div>
+          <div class="plexBack"><a href="{{url_for('web.index')}}"></a></div>
+        {% endif %}
+
+        {% if current_user.is_authenticated or g.allow_anonymous %}
+        <form class="bookflix-search" role="search" action="{{url_for('search.simple_search')}}" method="GET">
+          <div class="bookflix-search-wrap">
+            <span class="bookflix-search-icon glyphicon glyphicon-search"></span>
+            <label for="query" class="sr-only">{{_('Search')}}</label>
+            <input type="text" class="form-control" id="query" name="query"
+                   placeholder="Buscar libros, autores, sagas…" value="{{searchterm}}">
+            <span class="bookflix-search-kbd">⌘K</span>
+          </div>
+        </form>
+
+        {# Mobile-only entry point into the sidebar (settings/logout/playlists) —
+           on desktop the sidebar is always visible, so this stays hidden there. #}
+        <button type="button" class="bf-topbar-account-toggle" id="bf-sidebar-toggle" aria-label="{{_('Cuenta')}}">
+          <span class="bf-tab-avatar">{{current_user.name[0]|upper if current_user.name else 'U'}}</span>
+        </button>
+        {% endif %}
+
+        <div class="navbar-collapse collapse">
+          <ul class="nav navbar-nav navbar-right" id="main-nav">
+            {% if current_user.is_authenticated or g.allow_anonymous %}
+              {# CaliBlur profile dropdown #}
+              {% if g.current_theme == 1 %}
+              <li class="dropdown">
+                <a href="#" class="dropdown-toggle profileDrop bf-topbar-avatar" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
+                  <span class="bf-avatar-circle">{{current_user.name[0]|upper if current_user.name else 'U'}}</span>
+                  <span class="bf-avatar-name hidden-sm">{{current_user.name}}</span>
+                  <span class="glyphicon glyphicon-chevron-down" style="font-size:9px;margin-left:4px;opacity:.5"></span>
+                </a>
+                <ul class="dropdown-menu profileDropli">
+                  <li><a id="top_user" data-text="{{_('Account')}}" href="{{url_for('web.profile')}}"><span class="glyphicon glyphicon-user"></span> {{_('Perfil')}}</a></li>
+                  {% if not current_user.is_anonymous %}
+                  <li><a id="logout" href="{{url_for('web.logout', next=(request.path + '?' + request.query_string.decode('utf-8')).rstrip('?'))}}"><span class="glyphicon glyphicon-log-out"></span> {{_('Cerrar sesión')}}</a></li>
+                  {% endif %}
+                </ul>
+              </li>
+              {% endif %}
+
+              {# Upload #}
+              {% if current_user.role_upload() and g.allow_upload %}
+              <li>
+                <form id="form-upload" class="navbar-form" action="{{ url_for('edit-book.upload') }}"
+                      data-title="{{_('Uploading...')}}" data-footer="{{_('Close')}}" data-failed="{{_('Error')}}"
+                      data-message="{{_('Upload done, processing, please wait...')}}" method="post" enctype="multipart/form-data">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <div class="form-group">
+                    <span class="btn btn-default btn-file">
+                      <span class="glyphicon glyphicon-upload"></span>
+                      <input id="btn-upload" name="btn-upload" type="file"
+                             accept="{% for format in accept %}.{% if format != ''%}{{format}}{% else %}*{% endif %}{{ ',' if not loop.last }}{% endfor %}" multiple>
+                    </span>
+                    <input class="hide" id="btn-upload2" name="btn-upload2" type="file"
+                           accept="{% for format in accept %}.{% if format != ''%}{{format}}{% else %}*{% endif %}{{ ',' if not loop.last }}{% endfor %}">
+                  </div>
+                </form>
+              </li>
+              {% endif %}
+
+              {# Tasks #}
+              {% if not current_user.is_anonymous and not simple %}
+              <li class="top_tasks"><a id="top_tasks" href="{{url_for('tasks.get_tasks_status')}}"><span class="glyphicon glyphicon-tasks"></span></a></li>
+              {% endif %}
+
+              {# Admin #}
+              {% if current_user.role_admin() %}
+              <li><a id="top_admin" data-text="{{_('Settings')}}" href="{{url_for('admin.admin')}}"><span class="glyphicon glyphicon-dashboard"></span></a></li>
+              {% endif %}
+
+              {# Theme 0 fallback user/logout #}
+              {% if g.current_theme == 0 %}
+              <li><a id="top_user" data-text="{{_('Account')}}" href="{% if not current_user.is_anonymous %}{{url_for('web.profile')}}{% else %}{{url_for('web.login', next=(request.path + '?' + request.query_string.decode('utf-8')).rstrip('?'))}}{% endif %}"><span class="glyphicon glyphicon-user"></span></a></li>
+              {% if not current_user.is_anonymous %}
+              <li><a id="logout" href="{{url_for('web.logout', next=(request.path + '?' + request.query_string.decode('utf-8')).rstrip('?'))}}"><span class="glyphicon glyphicon-log-out"></span></a></li>
+              {% endif %}
+              {% endif %}
+            {% endif %}
+            {% if g.allow_registration and not current_user.is_authenticated and g.current_theme == 0 %}
+            <li><a id="login" href="{{url_for('web.login')}}"><span class="glyphicon glyphicon-log-in"></span> {{_('Login')}}</a></li>
+            <li><a id="register" href="{{url_for('web.register')}}"><span class="glyphicon glyphicon-user"></span> {{_('Register')}}</a></li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    {# ── Bottom tab bar (mobile only) — Netflix-style: Home / Library / Search / Account ── #}
+    {% if current_user.is_authenticated or g.allow_anonymous %}
+    <nav class="bookflix-tabbar" id="bf-tabbar" aria-label="{{_('Navegación principal')}}">
+      <a class="bookflix-tab {% if request.endpoint == 'web.index' %}bf-tab-active{% endif %}" href="{{ url_for('web.index') }}">
+        <span class="glyphicon glyphicon-home"></span>
+        <span class="bookflix-tab-label">Inicio</span>
+      </a>
+      <a class="bookflix-tab {% if request.endpoint == 'web.books_list' and page != 'read' %}bf-tab-active{% endif %}" href="{{ url_for('web.books_list', data='newest', sort_param='new') }}">
+        <span class="glyphicon glyphicon-book"></span>
+        <span class="bookflix-tab-label">Biblioteca</span>
+      </a>
+      <a class="bookflix-tab {% if page == 'search' %}bf-tab-active{% endif %}" href="{{ url_for('search.simple_search') }}">
+        <span class="bookflix-tab-search-badge"><span class="glyphicon glyphicon-search"></span></span>
+        <span class="bookflix-tab-label">Buscar</span>
+      </a>
+      <a class="bookflix-tab {% if page == 'read' %}bf-tab-active{% endif %}" href="{{ url_for('web.books_list', data='newest', sort_param='new') }}#estado=leido">
+        <span class="glyphicon glyphicon-ok"></span>
+        <span class="bookflix-tab-label">Leídos</span>
+      </a>
+    </nav>
+    {% endif %}
+
+    {# ── Flash messages ── #}
+    {% for message in get_flashed_messages(with_categories=True) %}
+      {% if message[0] == "error" %}
+      <div class="row-fluid text-center"><div id="flash_danger" class="alert alert-danger">{{ message[1] }}</div></div>
+      {% endif %}
+      {% if message[0] == "info" %}
+      <div class="row-fluid text-center"><div id="flash_info" class="alert alert-info">{{ message[1] }}</div></div>
+      {% endif %}
+      {% if message[0] == "warning" %}
+      <div class="row-fluid text-center"><div id="flash_warning" class="alert alert-warning">{{ message[1] }}</div></div>
+      {% endif %}
+      {% if message[0] == "success" %}
+      <div class="row-fluid text-center"><div id="flash_success" class="alert alert-success">{{ message[1] }}</div></div>
+      {% endif %}
+    {% endfor %}
+    {% block flash %}{% endblock %}
+
+    {% if g.current_theme == 1 %}
+    <div id="loader" hidden="true">
+      <center><h3>{{_('Uploading...')}}</h3><span>{{_("Please do not refresh the page")}}</span>.</center>
+    </div>
+    {% endif %}
+
+    <div class="container-fluid">
+      <div class="row-fluid">
+
+        {# ── Sidebar ── #}
+        {% if current_user.is_authenticated or g.allow_anonymous %}
+        <div class="bookflix-sidebar-backdrop" id="bf-sidebar-backdrop"></div>
+        <div class="col-sm-2 bookflix-sidebar">
+
+          <a class="bookflix-logo" href="{{url_for('web.index')}}">
+            <span class="bookflix-logo-mark">B</span>
+            <span class="bookflix-logo-text">ookflix</span>
+          </a>
+
+          <nav class="navigation">
+            {# No intention.js "in-mobile-after" here: on phones it moved this list
+               into the top bar, where it overlapped the page. The bottom tab bar's
+               "Cuenta" drawer (this sidebar) is the mobile nav now. #}
+            <ul class="list-unstyled" id="scnd-nav">
+
+              {# Hardcoded nav items — always visible, safe URLs #}
+              <li class="bookflix-nav-item {% if page == 'root' %}active{% endif %}">
+                <a href="{{ url_for('web.index') }}">
+                  <span class="glyphicon glyphicon-home"></span>
+                  <span class="bf-label">Inicio</span>
+                </a>
+              </li>
+              <li class="bookflix-nav-item">
+                <a href="{{ url_for('web.books_list', data='newest', sort_param='new') }}">
+                  <span class="glyphicon glyphicon-book"></span>
+                  <span class="bf-label">Mi biblioteca</span>
+                </a>
+              </li>
+              <li class="bookflix-nav-item {% if page == 'unread' %}active{% endif %}">
+                <a href="{{ url_for('web.books_list', data='unread', sort_param='new') }}">
+                  <span class="glyphicon glyphicon-bookmark"></span>
+                  <span class="bf-label">No leídos</span>
+                </a>
+              </li>
+              {%- set ns = namespace(serie_visible=false) -%}
+              {%- for el in sidebar -%}
+                {%- if el.id == 'serie' and current_user.check_visibility(el.visibility) and el.public -%}
+                  {%- set ns.serie_visible = true -%}
+                {%- endif -%}
+              {%- endfor -%}
+              {% if ns.serie_visible %}
+              <li class="bookflix-nav-item">
+                <a href="{{ url_for('web.series_list') }}">
+                  <span class="glyphicon glyphicon-list"></span>
+                  <span class="bf-label">Colecciones</span>
+                </a>
+              </li>
+              {% endif %}
+
+              {# scnd-nav loop preserved for caliBlur.js intent wiring #}
+              {% for element in sidebar %}
+                {% set eid = 'nav_' + element['id'] %}
+              {% endfor %}
+
+              {# Shelves → "PLAYLISTS" #}
+              {% if current_user.is_authenticated or g.allow_anonymous %}
+              <li class="bookflix-section-head">Playlists</li>
+              {% for shelf in g.shelves_access %}
+              <li class="bookflix-shelf-item">
+                <a href="{{url_for('shelf.show_shelf', shelf_id=shelf.id)}}">
+                  {%- set first = shelf.books.first() -%}
+                  <span class="bookflix-shelf-thumb"
+                    style="background-image:url('/cover/{{first.book_id if first else 0}}/sm')"></span>
+                  <span class="bookflix-shelf-meta">
+                    <span class="bookflix-shelf-name">{{shelf.name|shortentitle(24)}}</span>
+                    <span class="bookflix-shelf-count">{{shelf.books.all()|length}} libros</span>
+                  </span>
+                </a>
+              </li>
+              {% endfor %}
+              {% if not current_user.is_anonymous %}
+              <li class="bookflix-nav-item bookflix-create-shelf">
+                <a href="{{url_for('shelf.create_shelf')}}">
+                  <span class="glyphicon glyphicon-plus"></span>
+                  <span class="bf-label">{{_('Crear lista')}}</span>
+                </a>
+              </li>
+              {% endif %}
+              {% endif %}
+
+            </ul>
+          </nav>
+
+          {# Sidebar footer #}
+          <div class="bookflix-sidebar-footer">
+            <div class="bookflix-storage">
+              <div class="bookflix-storage-bar"><div class="bookflix-storage-fill" id="bookflix-storage-fill"></div></div>
+              <div class="bookflix-storage-text" id="bookflix-storage-text"
+                   title="Libros leídos sobre el total de la biblioteca">Cargando…</div>
+            </div>
+            <div class="bookflix-footer-icons">
+              {% if current_user.role_admin() %}
+              <a href="{{url_for('admin.admin')}}" title="{{_('Settings')}}"><span class="glyphicon glyphicon-cog"></span></a>
+              {% endif %}
+              <a href="{{url_for('about.stats')}}" id="nav_about" {% if page == 'stat' %}class="active"{% endif %} title="{{_('About')}}"><span class="glyphicon glyphicon-info-sign"></span></a>
+              {% if not current_user.is_anonymous %}
+              <a href="{{url_for('web.logout', next='/')}}" title="{{_('Logout')}}"><span class="glyphicon glyphicon-log-out"></span></a>
+              {% endif %}
+            </div>
+          </div>
+
+        </div>
+        {% endif %}
+
+        {# ── Main content ── #}
+        <div class="col-sm-10 bookflix-main">
+          {% block body %}{% endblock %}
+          {% if pagination and (pagination.has_next or pagination.has_prev) %}
+            <div class="pagination" style="padding:0 48px 32px">
+              {% if pagination.has_prev %}
+              <li class="page-item page-previous"><a class="page-link" href="{{ (pagination.page - 1)|url_for_other_page }}">&laquo; {{_('Previous')}}</a></li>
+              {% endif %}
+              {% for page in pagination.iter_pages() %}
+                {% if page %}
+                  {% if page != pagination.page %}
+                    <li class="page-item"><a class="page-link" href="{{ (page)|url_for_other_page }}">{{ page }}</a></li>
+                  {% else %}
+                    <li class="page-item active"><a class="page-link" href="{{ (page)|url_for_other_page }}">{{ page }}</a></li>
+                  {% endif %}
+                {% else %}
+                  <li class="page-item disabled"><a class="page-link">…</a></li>
+                {% endif %}
+              {% endfor %}
+              {% if pagination.has_next %}
+              <li class="page-item page-next"><a class="page-link next" href="{{ (pagination.page + 1)|url_for_other_page }}">{{_('Next')}} &raquo;</a></li>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+
+      </div>
+    </div>
+
+    {# ── Book details modal ── #}
+    <div class="modal fade" id="bookDetailsModal" tabindex="-1" role="dialog" aria-labelledby="bookDetailsModalLabel">
+      <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            <h4 class="modal-title" id="bookDetailsModalLabel">{{_('Book Details')}}</h4>
+          </div>
+          <div class="modal-body">...</div>
+          <div class="modal-footer">
+            <button type="button" id="details_close" class="btn btn-default" data-dismiss="modal">{{_('Close')}}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% block modal %}{% endblock %}
+
+    <script src="{{ url_for('static', filename='js/libs/jquery.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/libs/bootstrap.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/libs/underscore-umd-min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/libs/intention.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/libs/context.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/libs/plugins.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/libs/jquery.form.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/uploadprogress.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% if g.current_theme == 1 %}
+      <script src="{{ url_for('static', filename='js/libs/jquery.visible.min.js') }}"></script>
+      <script src="{{ url_for('static', filename='js/libs/compromise.min.js') }}"></script>
+      <script src="{{ url_for('static', filename='js/libs/readmore.min.js') }}"></script>
+      <script src="{{ url_for('static', filename='js/caliBlur.js') }}"></script>
+    {% endif %}
+    {% block js %}{% endblock %}
+    <script src="{{ url_for('static', filename='js/bookflix.js') }}?v=26" defer></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('/sw.js').catch(function () {});
+        });
+      }
+    </script>
+  </body>
+</html>

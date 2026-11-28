@@ -1,0 +1,230 @@
+{% import 'image.html' as image %}
+{% extends "layout.html" %}
+
+{% block body %}
+
+{% if request.endpoint == 'web.index' %}
+
+{# ── Hero banner — server-rendered from `random` (Calibre-Web's random
+   pick; each entry is (Books, is_archived, read_status)). First unread
+   one wins, so the hero is always something still to read. ── #}
+{% if random is sequence and random|length > 0 %}
+  {% set ns = namespace(hero=None) %}
+  {% for r in random %}{% if ns.hero is none and r[2] != 1 %}{% set ns.hero = r.Books %}{% endif %}{% endfor %}
+  {% set hero = ns.hero if ns.hero is not none else random[0].Books %}
+  <section class="bookflix-hero" style="--hero-cover: url('/cover/{{hero.id}}/lg?c={{ hero|last_modified }}')">
+    <div class="bookflix-hero-bg"></div>
+    <div class="bookflix-hero-content">
+      <div class="bookflix-hero-label">{{ 'TU PRÓXIMA LECTURA' if ns.hero is not none else 'DE TU BIBLIOTECA' }}</div>
+      <h1 class="bookflix-hero-title">{{hero.title}}</h1>
+      <div class="bookflix-hero-author">
+        {% for a in hero.authors %}{{a.name.replace('|',',')|shortentitle(40)}}{% if not loop.last %} &amp; {% endif %}{% endfor %}
+      </div>
+      {% if hero.comments|length > 0 and hero.comments[0].text|length > 0 %}
+      <div class="bookflix-hero-desc">{{hero.comments[0].text|striptags|truncate(180)}}</div>
+      {% endif %}
+      <div class="bookflix-hero-actions">
+        <a class="bookflix-btn bookflix-btn-primary"
+           href="{{url_for('web.show_book', book_id=hero.id)}}"
+           data-toggle="modal" data-target="#bookDetailsModal" data-remote="false">
+          ▶ Ver detalles
+        </a>
+        {% if current_user.is_authenticated and not current_user.is_anonymous %}
+        {# Toggles via Calibre-Web's own /ajax/toggleread (bookflix.js initHeroRead) #}
+        <button type="button" class="bookflix-btn bookflix-btn-secondary" id="bookflix-hero-read"
+                data-book-id="{{hero.id}}" data-read="{{ 'true' if ns.hero is none else 'false' }}">
+          {{ '✓ Leído' if ns.hero is none else '✓ Ya lo leí' }}
+        </button>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+{% endif %}
+
+{# ── Read-progress stat — JS-populated from /library/read-progress ── #}
+<section class="bookflix-stats-strip" id="bookflix-read-progress">
+  <div class="bookflix-stats-bar"><div class="bookflix-stats-fill" id="bookflix-read-progress-fill"></div></div>
+  <div class="bookflix-stats-text" id="bookflix-read-progress-text">Calculando progreso de lectura…</div>
+  {# Read-status sync — POSTs to /library/read-sync/* (patches/calibre-web-read-sync.py) #}
+  {% if current_user.is_authenticated and not current_user.is_anonymous %}
+  <div class="bookflix-read-sync" id="bookflix-read-sync">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="button" class="bookflix-read-sync-btn" data-read-sync="hardcover"
+            title="Marca como leídos los libros de tu estante Read de Hardcover">↻ Sincronizar Hardcover</button>
+    <label class="bookflix-read-sync-btn"
+           title="Subí el CSV de Goodreads (My Books → Import and export → Export Library)">
+      ⇪ Importar CSV de Goodreads
+      <input type="file" accept=".csv,text/csv" data-read-sync="goodreads" hidden>
+    </label>
+    <span class="bookflix-read-sync-status" id="bookflix-read-sync-status" role="status"></span>
+  </div>
+  {% endif %}
+</section>
+
+{# ── Row 1: "LO QUE SIGUE" — JS-populated (timestamp desc, unread only) ── #}
+<section class="bookflix-row" data-row-source="ajax" data-sort="timestamp" data-order="desc" data-limit="20" data-unread="true">
+  <header class="bookflix-row-head">
+    <h2>LO QUE SIGUE</h2>
+    <a class="bookflix-row-more" href="{{url_for('web.books_list', data='newest', sort_param='new')}}">Ver todo ›</a>
+  </header>
+  <div class="bookflix-row-track-wrap">
+    <button class="bookflix-row-arrow bookflix-row-arrow-left" aria-label="anterior">‹</button>
+    <div class="bookflix-row-track" data-row-track></div>
+    <button class="bookflix-row-arrow bookflix-row-arrow-right" aria-label="siguiente">›</button>
+  </div>
+</section>
+
+{# ── Row 2: "COLECCIONES" — JS-populated from series ── #}
+<section class="bookflix-row bookflix-row-collections" data-row-source="series" data-limit="10">
+  <header class="bookflix-row-head">
+    <h2>COLECCIONES</h2>
+    <a class="bookflix-row-more" href="{{url_for('web.series_list')}}">Ver todo ›</a>
+  </header>
+  <div class="bookflix-row-track-wrap">
+    <button class="bookflix-row-arrow bookflix-row-arrow-left">‹</button>
+    <div class="bookflix-row-track" data-row-track></div>
+    <button class="bookflix-row-arrow bookflix-row-arrow-right">›</button>
+  </div>
+</section>
+
+{# ── Row 3: "AÑADIDOS RECIENTEMENTE" — server-rendered from entries ── #}
+{% if entries %}
+<section class="bookflix-row">
+  <header class="bookflix-row-head">
+    <h2>AÑADIDOS RECIENTEMENTE</h2>
+    <a class="bookflix-row-more" href="{{url_for('web.books_list', data='newest', sort_param='new')}}">Ver todo ›</a>
+  </header>
+  <div class="bookflix-row-track-wrap">
+    <button class="bookflix-row-arrow bookflix-row-arrow-left">‹</button>
+    <div class="bookflix-row-track">
+      {% for entry in entries %}
+        {% set b = entry.Books %}
+        <a class="bookflix-card{% if entry[2] == True %} is-read{% endif %}" href="{{url_for('web.show_book', book_id=b.id)}}"
+           data-toggle="modal" data-target="#bookDetailsModal" data-remote="false">
+          <div class="bookflix-card-cover">
+            {{ image.book_cover(b) }}
+            {% if entry[2] == True %}<span class="bookflix-badge-read">✓</span>{% endif %}
+          </div>
+          <div class="bookflix-card-info">
+            <div class="bookflix-card-title">{{b.title|shortentitle(40)}}</div>
+            <div class="bookflix-card-author">
+              {% for a in b.authors %}{{a.name.replace('|',',')|shortentitle(22)}}{% if not loop.last %} &amp; {% endif %}{% endfor %}
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+    <button class="bookflix-row-arrow bookflix-row-arrow-right">›</button>
+  </div>
+</section>
+{% endif %}
+
+{# ── Row 3b: "MEJOR VALORADOS" — JS-populated from Hardcover rating sync ── #}
+<section class="bookflix-row" data-row-source="hardcover-top" data-limit="20">
+  <header class="bookflix-row-head">
+    <h2>MEJOR VALORADOS EN HARDCOVER</h2>
+  </header>
+  <div class="bookflix-row-track-wrap">
+    <button class="bookflix-row-arrow bookflix-row-arrow-left" aria-label="anterior">‹</button>
+    <div class="bookflix-row-track" data-row-track></div>
+    <button class="bookflix-row-arrow bookflix-row-arrow-right" aria-label="siguiente">›</button>
+  </div>
+</section>
+
+{# ── Rows "PORQUE LEÍSTE …" — JS-built from /library/because-you-read
+   (patches/calibre-web-read-sync.py). bookflix.js clones one row per seed
+   book into this slot; the slot stays empty when there's nothing to say. ── #}
+<div id="bookflix-because-rows" data-rows="2" data-limit="14"></div>
+
+{# ── Row 4: "PARA DESCUBRIR" — JS-populated (shuffled, unread only) ── #}
+<section class="bookflix-row" data-row-source="ajax" data-sort="id" data-order="asc" data-limit="20" data-shuffle="true" data-unread="true">
+  <header class="bookflix-row-head">
+    <h2>PARA DESCUBRIR</h2>
+    <a class="bookflix-row-more" href="{{url_for('web.books_list', data='newest', sort_param='new')}}">Ver todo ›</a>
+  </header>
+  <div class="bookflix-row-track-wrap">
+    <button class="bookflix-row-arrow bookflix-row-arrow-left">‹</button>
+    <div class="bookflix-row-track" data-row-track></div>
+    <button class="bookflix-row-arrow bookflix-row-arrow-right">›</button>
+  </div>
+</section>
+
+{# Hidden discover div — keeps caliBlur.js DOM expectations #}
+<div class="discover load-more" hidden>
+  <h2 class="{{title}}">{{title}}</h2>
+  <div class="row display-flex"></div>
+</div>
+
+{% else %}
+
+{# ── Browse / "Mi biblioteca" grid view ── #}
+<section class="bookflix-library">
+  <header class="bookflix-library-head">
+    <h2>{% if page == 'newest' or not title %}Mi biblioteca{% else %}{{ title }}{% endif %}</h2>
+    {% if pagination %}<span class="bookflix-library-count">{{ pagination.total_count }} libros</span>{% endif %}
+    {% if page == 'newest' %}
+    <button type="button" class="bf-icon-btn bf-surprise" id="bf-surprise" title="Sorpréndeme: un libro al azar de lo que estás viendo" aria-label="Sorpréndeme">🎲</button>
+    {% endif %}
+    <button type="button" class="bookflix-btn bookflix-copy-titles bf-icon-btn" id="bookflix-copy-titles"
+            title="Copiar los títulos de toda la biblioteca, uno por línea" aria-label="Copiar todos los títulos">
+      <span class="glyphicon glyphicon-copy"></span>
+    </button>
+  </header>
+  {# Sort / filter chips. Sorting reuses Calibre-Web's own /<data>/<sort>
+     routes, so it works with pagination + infinite scroll as-is. #}
+  {% set sp = request.view_args.get('sort_param', 'new') if request.view_args else 'new' %}
+  {% if page == 'newest' %}
+  {# Instant explorer (bookflix.js initExplorer over /library/catalog).
+     The server chips + grid below stay as the no-JS / fetch-failed fallback
+     and are hidden once the explorer is up (body.bf-explorer-on). #}
+  <div id="bf-explorer" class="bf-explorer">
+    {# Skeleton until bookflix.js paints (instantly from the phone's cached
+       catalog, or after /library/catalog the very first time). #}
+    <div class="bfx-bar bfx-skel-bar">{% for w in [92, 104, 82, 96, 74, 88] %}<span class="bfx-skel-chip" style="width:{{ w }}px"></span>{% endfor %}</div>
+    <div class="bookflix-library-grid bfx-skel-grid">{% for i in range(12) %}<div class="bfx-skel-card"><div class="bfx-skel-cover"></div><div class="bfx-skel-line"></div><div class="bfx-skel-line short"></div></div>{% endfor %}</div>
+  </div>
+  <nav class="bf-chips" aria-label="Ordenar">
+    {% for key, label in [('new', 'Recientes'), ('abc', 'A–Z'), ('authaz', 'Autor'), ('pubnew', 'Publicación')] %}
+      <a class="bf-chip {% if sp == key %}bf-chip-on{% endif %}" href="{{ url_for('web.books_list', data='newest', sort_param=key) }}">{{ label }}</a>
+    {% endfor %}
+    <button type="button" class="bf-chip bookflix-hide-read" id="bookflix-hide-read" aria-pressed="false"
+            title="Oculta los libros que ya leíste (se recuerda en este navegador)">Sin leer</button>
+  </nav>
+  {% else %}
+  <nav class="bf-chips">
+    <button type="button" class="bf-chip bookflix-hide-read" id="bookflix-hide-read" aria-pressed="false">Sin leer</button>
+  </nav>
+  {% endif %}
+  <div class="bookflix-library-grid">
+    {% for entry in entries %}
+      {% set b = entry.Books %}
+      <a class="bookflix-card bookflix-card-lg{% if entry[2] == True %} is-read{% endif %}" href="{{ url_for('web.show_book', book_id=b.id) }}">
+        <div class="bookflix-card-cover">
+          {{ image.book_cover(b) }}
+          {% if entry[2] == True %}<span class="bookflix-badge-read">✓</span>{% endif %}
+        </div>
+        <div class="bookflix-card-info">
+          <div class="bookflix-card-title">{{ b.title|shortentitle(40) }}</div>
+          <div class="bookflix-card-author">
+            {% for a in b.authors %}{{ a.name.replace('|',',')|shortentitle(22) }}{% if not loop.last %} &amp; {% endif %}{% endfor %}
+          </div>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+  {# Infinite scroll sentinel — bookflix.js fetches the next page when it
+     scrolls into view and hides the numbered pagination. #}
+  <div class="bookflix-library-sentinel" id="bookflix-library-sentinel" hidden>Cargando más libros…</div>
+</section>
+
+{# No "load-more" class here: main.js would otherwise wire its own
+   infiniteScroll to this hidden div and fire page requests that append
+   nothing, racing bookflix.js's grid infinite scroll. #}
+<div class="discover" hidden>
+  <h2 class="{{title}}">{{title}}</h2>
+  <div class="row display-flex"></div>
+</div>
+
+{% endif %}
+
+{% endblock %}

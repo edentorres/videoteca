@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>videoteca — your own streaming service, on your own PC</title>
+<meta name="description" content="Free, open-source home media server for movies, shows, ebooks and audiobooks you own. Windows-first, one-command install, with a step-by-step video series.">
+<meta property="og:title" content="videoteca — your own streaming service, on your own PC">
+<meta property="og:description" content="Jellyfin, a streaming-style ebook library and synced audiobooks, installed with one command on Windows.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23111827'/><path d='M24 18l22 14-22 14z' fill='%23a78bfa'/></svg>">
+<style>
+  :root {
+    --bg: #0b0d14; --bg-2: #121522; --card: #161a2a; --line: #262b40;
+    --text: #e8eaf3; --muted: #9aa1bb; --accent: #a78bfa; --accent-2: #60a5fa; --ok: #34d399;
+    --radius: 16px; --max: 1120px;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f7f7fb; --bg-2: #ffffff; --card: #ffffff; --line: #e3e5ef;
+      --text: #141625; --muted: #5b6078; --accent: #7c3aed; --accent-2: #2563eb; --ok: #059669;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--accent-2); }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
+  header.nav { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(10px); background: color-mix(in srgb, var(--bg) 80%, transparent); border-bottom: 1px solid var(--line); }
+  header.nav .wrap { display: flex; align-items: center; gap: 20px; height: 60px; }
+  .brand { font-weight: 700; letter-spacing: -0.02em; color: var(--text); text-decoration: none; display: flex; gap: 10px; align-items: center; }
+  .brand svg { width: 26px; height: 26px; }
+  nav.links { margin-left: auto; display: flex; gap: 18px; }
+  nav.links a { color: var(--muted); text-decoration: none; font-size: 15px; }
+  nav.links a:hover { color: var(--text); }
+  @media (max-width: 720px) { nav.links a:not(.cta) { display: none; } }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 999px; font-weight: 600; text-decoration: none; border: 1px solid var(--line); color: var(--text); background: var(--card); }
+  .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border: 0; }
+  .btn:hover { filter: brightness(1.08); }
+  nav.links a.cta { color: var(--text); font-weight: 600; }
+
+  .hero { padding: 88px 0 56px; text-align: center; background: radial-gradient(60% 50% at 50% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent); }
+  .eyebrow { display: inline-block; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); border-radius: 999px; padding: 4px 12px; }
+  h1 { font-size: clamp(36px, 6vw, 64px); line-height: 1.05; letter-spacing: -0.03em; margin: 18px auto 16px; max-width: 14ch; }
+  .lead { font-size: clamp(17px, 2.2vw, 20px); color: var(--muted); max-width: 62ch; margin: 0 auto 28px; }
+  .hero .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .terminal { margin: 44px auto 0; max-width: 640px; text-align: left; background: #0a0c12; color: #d6dbea; border: 1px solid #23283b; border-radius: 12px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+  .terminal .bar { display: flex; gap: 6px; padding: 10px 12px; background: #131726; }
+  .terminal .bar i { width: 11px; height: 11px; border-radius: 50%; background: #3a3f55; }
+  .terminal pre { margin: 0; padding: 18px 20px; font: 14px/1.7 ui-monospace, "Cascadia Code", Consolas, monospace; overflow-x: auto; }
+  .terminal .p { color: #a78bfa; } .terminal .ok { color: #34d399; } .terminal .dim { color: #6b7290; }
+
+  section { padding: 72px 0; scroll-margin-top: 60px; }
+  section.alt { background: var(--bg-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  h2 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.02em; margin: 0 0 10px; }
+  .sub { color: var(--muted); margin: 0 0 36px; max-width: 64ch; }
+  .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+  .card h3 { margin: 10px 0 6px; font-size: 19px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .icon { font-size: 26px; }
+
+  .videos { display: grid; gap: 22px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+  .video { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+  .thumb { position: relative; aspect-ratio: 16/9; background: linear-gradient(135deg, #1d1636, #0f1b33); display: grid; place-items: center; cursor: pointer; border: 0; padding: 0; width: 100%; color: #fff; }
+  .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .thumb .play { position: relative; width: 64px; height: 64px; border-radius: 50%; background: rgba(0,0,0,.55); display: grid; place-items: center; }
+  .thumb .play::after { content: ""; border-left: 20px solid #fff; border-top: 12px solid transparent; border-bottom: 12px solid transparent; margin-left: 5px; }
+  .thumb.soon { cursor: default; }
+  .thumb.soon .badge { position: relative; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #c4b5fd; border: 1px solid #4c3f7a; border-radius: 999px; padding: 6px 12px; }
+  .thumb iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .video .meta { padding: 16px 18px 20px; }
+  .video .ep { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  .video h3 { margin: 6px 0 6px; font-size: 17px; line-height: 1.35; }
+  .video p { margin: 0; color: var(--muted); font-size: 14px; }
+  .shorts-note { margin-top: 26px; color: var(--muted); font-size: 15px; }
+
+  ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+  ol.steps li { counter-increment: s; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px 18px 64px; position: relative; }
+  ol.steps li::before { content: counter(s); position: absolute; left: 18px; top: 18px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--accent); }
+  code { font: 14px ui-monospace, Consolas, monospace; background: color-mix(in srgb, var(--accent) 10%, transparent); padding: 2px 6px; border-radius: 6px; }
+
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; }
+  details + details { margin-top: 12px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { color: var(--muted); margin: 10px 0 0; }
+
+  .legal { border-left: 3px solid var(--ok); }
+  footer { padding: 40px 0 60px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+  footer .wrap { display: flex; gap: 20px; flex-wrap: wrap; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="videoteca home">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1b1730"/><path d="M24 18l22 14-22 14z" fill="#a78bfa"/></svg>
+      videoteca
+    </a>
+    <nav class="links">
+      <a href="#features">Features</a>
+      <a href="#videos">Video guide</a>
+      <a href="#install">Install</a>
+      <a href="#faq">FAQ</a>
+      <a class="cta" data-link="repo" href="#">GitHub →</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow">Free &amp; open source · Windows-first</span>
+      <h1>Your own streaming service, on your own PC.</h1>
+      <p class="lead">videoteca turns a spare computer into a home media server for the movies, shows, ebooks and audiobooks <strong>you already own</strong>, on your TV, phone and laptop, with no subscription. One command installs everything, already tuned.</p>
+      <div class="actions">
+        <a class="btn primary" href="#videos">▶ Watch the video guide</a>
+        <a class="btn" data-link="repo" href="#">View on GitHub</a>
+      </div>
+      <div class="terminal" role="img" aria-label="Terminal showing a successful install">
+        <div class="bar"><i></i><i></i><i></i></div>
+<pre><span class="p">$</span> ./scripts/install.sh
+<span class="dim">== 1/5: preflight ==</span>
+<span class="ok">OK</span> compose v2.29 · .env valid · paths exist · images pinned
+<span class="dim">== 2/5: starting the stack ==</span>
+<span class="dim">== 3/5: waiting for healthy ==</span>
+<span class="ok">OK</span> all services running and healthy
+<span class="dim">== 5/5: your services ==</span>
+  Jellyfin         http://localhost:8096
+  Calibre-Web      http://localhost:8083
+  Audiobookshelf   http://localhost:13378</pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="alt">
+    <div class="wrap">
+      <h2>What you get</h2>
+      <p class="sub">Three excellent open-source apps, set up the way they should be, plus the fixes that usually cost a weekend of trial and error.</p>
+      <div class="grid">
+        <div class="card"><div class="icon">🎬</div><h3>Movies &amp; shows</h3><p>Jellyfin with a streaming-style look, original-language metadata, and collections that build themselves into rows on your home screen.</p></div>
+        <div class="card"><div class="icon">📺</div><h3>On your TV</h3><p>Works with Moonfin and the official Jellyfin apps on Samsung, LG, Android TV, phones and browsers.</p></div>
+        <div class="card"><div class="icon">📚</div><h3>Ebooks that look like an app</h3><p>A redesigned Calibre-Web: rows by genre, Hardcover ratings, sharp covers that fix themselves, read-status sync.</p></div>
+        <div class="card"><div class="icon">🎧</div><h3>Audiobooks that sync</h3><p>Audiobookshelf keeps your place across phone and laptop, down to the second.</p></div>
+        <div class="card"><div class="icon">🎞️</div><h3>Letterboxd export</h3><p>Movies you finish in Jellyfin land in a CSV ready to import into your Letterboxd diary.</p></div>
+        <div class="card"><div class="icon">💾</div><h3>Backups that restore</h3><p>Nightly, verified backups of every app's settings, users and history, using live database snapshots instead of risky file copies.</p></div>
+        <div class="card"><div class="icon">🪟</div><h3>Built for Windows</h3><p>Scripts set up WSL2, Docker, antivirus exclusions, power, a home-only firewall and a safe startup order.</p></div>
+        <div class="card"><div class="icon">✅</div><h3>Checks before it breaks</h3><p>The installer validates your settings, paths and versions first, and tells you exactly what to fix.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="videos">
+    <div class="wrap">
+      <h2>The video guide</h2>
+      <p class="sub">A short series that takes you from a bare Windows PC to a finished home server. Every demo uses public-domain and Creative Commons content.</p>
+      <div class="videos" id="video-grid"></div>
+      <p class="shorts-note" id="shorts-note"></p>
+    </div>
+  </section>
+
+  <section id="install" class="alt">
+    <div class="wrap">
+      <h2>Install</h2>
+      <p class="sub">About 30 minutes on a fresh Windows 11 PC. Linux and macOS work too: skip to step 3.</p>
+      <ol class="steps">
+        <li><strong>Prepare Windows.</strong> Run the seven scripts in <code>windows/</code> as Administrator (WSL2, Docker Desktop, antivirus, power, firewall, autostart). Open Docker Desktop once to accept its terms.</li>
+        <li><strong>Get videoteca.</strong> In Ubuntu (WSL2): <code>git clone</code> the repository and <code>cd videoteca</code>.</li>
+        <li><strong>Run the installer.</strong> <code>./scripts/install.sh</code> asks a few questions, checks everything, starts the apps and prints their addresses.</li>
+        <li><strong>Sign in to each app</strong> and point it at your library folders. Add a Jellyfin API key to <code>.env</code> to turn on the automations.</li>
+      </ol>
+      <p style="margin-top:24px"><a class="btn" data-link="setup" href="#">Read the full setup guide →</a></p>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <h2>FAQ</h2>
+      <details class="legal" open>
+        <summary>What content is this for?</summary>
+        <p>Media you already have the right to use: backups of discs you own (where your local law allows it), DRM-free purchases, home videos, public-domain and Creative Commons works. videoteca does not include, configure or explain any way to obtain content. See <a data-link="legal" href="#">LEGAL.md</a>.</p>
+      </details>
+      <details>
+        <summary>What hardware do I need?</summary>
+        <p>A Windows 11 PC with virtualization enabled, 8 GB of RAM (16 GB recommended) and a disk for your library. An old office desktop or a small mini PC works well.</p>
+      </details>
+      <details>
+        <summary>Does it cost anything?</summary>
+        <p>No. Everything is free and open source (GPL-3.0). If it saves you a weekend, you can support the project, or get it installed for you.</p>
+      </details>
+      <details>
+        <summary>Is my library exposed to the internet?</summary>
+        <p>No. By default the apps are only reachable on your home network, and the Windows firewall rules only apply to private networks.</p>
+      </details>
+      <details>
+        <summary>Can I use it on Linux or macOS?</summary>
+        <p>Yes. Install Docker and Docker Compose v2, then run the installer. The Windows scripts are only for preparing a Windows PC.</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>videoteca · GPL-3.0 · not affiliated with Jellyfin, Calibre, Audiobookshelf, Letterboxd or Hardcover.</span>
+    <span><a data-link="repo" href="#">GitHub</a> · <a data-link="youtube" href="#">YouTube</a> · <a data-link="sponsor" href="#">Support</a></span>
+  </div>
+</footer>
+
+<!--
+  EDIT HERE: links and videos. When a video goes live, paste its YouTube ID (the part after
+  "v=" in the URL) into "youtube". Empty = shows "Coming soon".
+-->
+<script type="application/json" id="site-data">
+{
+  "links": {
+    "repo": "https://github.com/edentorres/videoteca",
+    "setup": "https://github.com/edentorres/videoteca/blob/main/docs/SETUP.md",
+    "legal": "https://github.com/edentorres/videoteca/blob/main/docs/LEGAL.md",
+    "youtube": "",
+    "sponsor": ""
+  },
+  "videos": [
+    { "n": 1, "youtube": "", "title": "I Turned My Old Windows PC Into a Private Streaming Service", "blurb": "What a home media server is, what you'll have at the end, and what you need." },
+    { "n": 2, "youtube": "", "title": "Windows 11 Home Server in 10 Minutes (WSL2 + Docker)", "blurb": "Prepare the PC, and avoid the bug that makes your server look empty after a reboot." },
+    { "n": 3, "youtube": "", "title": "One Command Installs Your Whole Media Server", "blurb": "The installer, its safety checks, and your first login in each app." },
+    { "n": 4, "youtube": "", "title": "Make Jellyfin Look Like a Real Streaming App (and Put It on Your TV)", "blurb": "Theme, automatic collections, TV apps, and the setting that skipped a whole scene." },
+    { "n": 5, "youtube": "", "title": "Your Ebooks Deserve Better Than a Folder", "blurb": "Bookflix: rows, ratings, sharp covers, audiobook badges and read sync." },
+    { "n": 6, "youtube": "", "title": "The Home Server Backup Most People Get Wrong", "blurb": "Verified nightly backups, restoring safely, and audiobooks that sync." }
+  ],
+  "shorts": [
+    { "youtube": "", "title": "This \"streaming service\" runs on my old PC" },
+    { "youtube": "", "title": "My TV skipped an entire scene. The reason is ridiculous." },
+    { "youtube": "", "title": "My home server forgot everything after a reboot. It didn't." }
+  ]
+}
+</script>
+<script>
+(function () {
+  var data = JSON.parse(document.getElementById('site-data').textContent);
+  // links: hide any link whose URL is not set yet
+  document.querySelectorAll('[data-link]').forEach(function (a) {
+    var url = data.links[a.getAttribute('data-link')];
+    if (url) { a.href = url; a.rel = 'noopener'; } else { a.style.display = 'none'; }
+  });
+  var grid = document.getElementById('video-grid');
+  data.videos.forEach(function (v) {
+    var el = document.createElement('article');
+    el.className = 'video';
+    var thumb = document.createElement(v.youtube ? 'button' : 'div');
+    thumb.className = 'thumb' + (v.youtube ? '' : ' soon');
+    if (v.youtube) {
+      thumb.setAttribute('aria-label', 'Play: ' + v.title);
+      var img = document.createElement('img');
+      img.loading = 'lazy'; img.alt = '';
+      img.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(v.youtube) + '/hqdefault.jpg';
+      var play = document.createElement('span'); play.className = 'play';
+      thumb.append(img, play);
+      // privacy: nothing loads from YouTube until the visitor clicks
+      thumb.addEventListener('click', function () {
+        var f = document.createElement('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.youtube) + '?autoplay=1&rel=0';
+        f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true;
+        f.title = v.title;
+        thumb.replaceChildren(f);
+      }, { once: true });
+    } else {
+      var b = document.createElement('span'); b.className = 'badge'; b.textContent = 'Coming soon';
+      thumb.append(b);
+    }
+    var meta = document.createElement('div'); meta.className = 'meta';
+    meta.innerHTML = '<div class="ep"></div><h3></h3><p></p>';
+    meta.querySelector('.ep').textContent = 'Episode ' + v.n;
+    meta.querySelector('h3').textContent = v.title;
+    meta.querySelector('p').textContent = v.blurb;
+    el.append(thumb, meta);
+    grid.append(el);
+  });
+  var live = data.shorts.filter(function (s) { return s.youtube; });
+  var note = document.getElementById('shorts-note');
+  if (live.length) {
+    note.innerHTML = 'Quick tips as Shorts: ';
+    live.forEach(function (s, i) {
+      var a = document.createElement('a');
+      a.href = 'https://www.youtube.com/shorts/' + encodeURIComponent(s.youtube);
+      a.textContent = s.title; a.rel = 'noopener';
+      if (i) note.append(' · ');
+      note.append(a);
+    });
+  } else {
+    note.textContent = 'Plus quick-tip Shorts: the TV that skipped a whole scene, and the server that "forgot" everything.';
+  }
+})();
+</script>
+</body>
+</html>

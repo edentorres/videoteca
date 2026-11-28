@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Blocks the commit if the staged diff looks like it contains a real secret.
+# Install: scripts/install-hooks.sh (runs `git config core.hooksPath hooks`)
+
+set -euo pipefail
+
+found=0
+
+check() {
+  local pat="$1"; shift
+  local diff
+  diff="$(git diff --cached --unified=0 -- . ':!hooks/pre-commit' "$@")"
+  [ -z "$diff" ] && return 0
+  if echo "$diff" | grep -nE "$pat" | grep -v '=\s*$' | grep -v '=""\s*$' | grep -vE "='\''\s*\$" >/dev/null; then
+    echo "pre-commit: possible real secret in the diff (pattern: $pat)" >&2
+    found=1
+  fi
+}
+
+# NAME=value with a non-empty value -- only in real config files (.env*, compose/env files),
+# not in markdown/docs, where "SOMETHING_API_KEY = value" is just an example.
+check '^\+.*(HARDCOVER_JWT|_API_KEY|_PASSWORD|_PASS|_SECRET|_TOKEN|PRIVATE_KEY)=[^[:space:]$][^[:space:]]*' \
+  ':!*.md' ':!.env.example'
+
+# Private keys and JWTs -- in any file, docs included (there's no legitimate reason for a real
+# JWT or private key to appear in the documentation either).
+check '^\+.*-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----'
+check '^\+.*eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}'
+
+if [ "$found" = "1" ]; then
+  echo "" >&2
+  echo "Commit blocked. If it's a false positive (e.g. a placeholder in .env.example), check" >&2
+  echo "the value -- if it's really empty or a placeholder like 'changeme', the pattern" >&2
+  echo "shouldn't have matched. Use git commit --no-verify ONLY if you reviewed the diff" >&2
+  echo "yourself." >&2
+  exit 1
+fi
+
+exit 0

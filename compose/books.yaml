@@ -1,0 +1,260 @@
+services:
+  audiobookshelf:
+    # pineado 2026-08-24 (v2.36.0) -- también parcheado (custom.css/theme.js, ver
+    # patches/audiobookshelf-*).
+    image: ghcr.io/advplyr/audiobookshelf:latest@sha256:180acad33d69c99ed208676465d8edcb268fa46967735579a7810859885b1a8e
+    container_name: audiobookshelf
+    networks: [media]
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - type: bind
+        source: ${HOST_CONFIG_ROOT_WIN:-${HOST_CONFIG_ROOT}}/config/audiobookshelf
+        target: /config
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${HOST_CONFIG_ROOT_WIN:-${HOST_CONFIG_ROOT}}/metadata/audiobookshelf
+        target: /metadata
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${HOST_DATA_ROOT_WIN:-${HOST_DATA_ROOT}}/media/books/audiobooks
+        target: /audiobooks
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${HOST_DATA_ROOT_WIN:-${HOST_DATA_ROOT}}/media/books/ebooks
+        target: /ebooks
+        read_only: true
+        bind:
+          create_host_path: false
+      - ../patches/audiobookshelf-custom.css:/app/static/custom.css:ro
+      - ../patches/audiobookshelf-theme.js:/app/static/theme.js:ro
+    entrypoint: >
+      sh -c "sed -i 's|</body>|<script src=\"/audiobookshelf/theme.js\"></script></body>|' /app/client/dist/index.html 2>/dev/null || true; node /app/index.js"
+    ports:
+      - ${BIND_IP}:${AUDIOBOOKSHELF_PORT}:80
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -T 10 -O /dev/null http://127.0.0.1:80/healthcheck || exit 1"]
+      interval: 1m
+      timeout: 15s
+      retries: 3
+      start_period: 3m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  calibre:
+    image: lscr.io/linuxserver/calibre:latest@sha256:6a8c39ee79afe4f7ebb37e50b8d973fa3d21882a6517455a738b96c8e9f27c43
+    container_name: calibre
+    networks: [media]
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - type: bind
+        source: ${HOST_CONFIG_ROOT_WIN:-${HOST_CONFIG_ROOT}}/config/calibre
+        target: /config
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${HOST_DATA_ROOT_WIN:-${HOST_DATA_ROOT}}/media/books/ebooks
+        target: /books
+        bind:
+          create_host_path: false
+    ports:
+      - ${BIND_IP}:${CALIBRE_PORT}:8080
+      - ${BIND_IP}:${CALIBRE_HTTPS_PORT}:8181
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -m 10 -o /dev/null http://127.0.0.1:8080/ || exit 1"]
+      interval: 1m
+      timeout: 15s
+      retries: 3
+      start_period: 5m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  calibre-web:
+    # pineado 2026-08-24 (0.6.26-ls393) -- 12 archivos parchados en cps/, ver patches/calibre-web-*.
+    image: lscr.io/linuxserver/calibre-web:latest@sha256:7c0464228f2fdcf543b46e5327f36114596b097db6af0297c26b0452ed15f17c
+    container_name: calibre-web
+    networks: [media]
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - DOCKER_MODS=linuxserver/mods:universal-calibre
+      # Cover thumbnail cache on the persistent /config volume. The default
+      # (/app/calibre-web/cps/cache) lives in the container layer: a recreate
+      # wipes the files while app.db still lists them, and Calibre-Web then
+      # serves ~700 KB originals for every grid thumbnail and never
+      # regenerates them.
+      - CACHE_DIRECTORY=/config/cache
+      # Read-status sync (patches/calibre-web-read-sync.py): pulls the
+      # Hardcover "Read" shelf every READ_SYNC_HOURS into READ_SYNC_USER's
+      # read flags (empty user = first admin). Goodreads CSV import is manual,
+      # from the Bookflix home page.
+      - HARDCOVER_API_KEY=${HARDCOVER_API_KEY:-}
+      - READ_SYNC_USER=${READ_SYNC_USER:-}
+      - READ_SYNC_HOURS=${READ_SYNC_HOURS:-24}
+      # Audiobook folder (read-only) for the Bookflix "audiolibro disponible" badge
+      # (patches/calibre-web-hardcover-ratings.py, _audio_keys).
+      - AUDIOBOOKS_DIR=/audiobooks
+    volumes:
+      - type: bind
+        source: ${HOST_CONFIG_ROOT_WIN:-${HOST_CONFIG_ROOT}}/config/calibre-web
+        target: /config
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${HOST_DATA_ROOT_WIN:-${HOST_DATA_ROOT}}/media/books/ebooks
+        target: /books
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${HOST_DATA_ROOT_WIN:-${HOST_DATA_ROOT}}/media/books/audiobooks
+        target: /audiobooks
+        read_only: true
+        bind:
+          create_host_path: false
+      - ../patches/calibre-web-init.py:/app/calibre-web/cps/__init__.py:ro
+      - ../patches/calibre-web-main.py:/app/calibre-web/cps/main.py:ro
+      - ../patches/calibre-web-hardcover-ratings.py:/app/calibre-web/cps/hardcover_ratings.py:ro
+      - ../patches/calibre-web-read-sync.py:/app/calibre-web/cps/read_sync.py:ro
+      - ../patches/calibre-web-upload.css:/app/calibre-web/cps/static/css/upload.css:ro
+      - ../patches/calibre-web-layout.html:/app/calibre-web/cps/templates/layout.html:ro
+      - ../patches/calibre-web-netflix.css:/app/calibre-web/cps/static/css/netflix.css:ro
+      - ../patches/calibre-web-index.html:/app/calibre-web/cps/templates/index.html:ro
+      - ../patches/calibre-web-bookflix.js:/app/calibre-web/cps/static/js/bookflix.js:ro
+      - ../patches/calibre-web-detail.html:/app/calibre-web/cps/templates/detail.html:ro
+      - ../patches/calibre-web-apple-touch-icon.png:/app/calibre-web/cps/static/apple-touch-icon.png:ro
+      - ../patches/calibre-web-sw.js:/app/calibre-web/cps/static/sw.js:ro
+    ports:
+      - ${BIND_IP}:${CALIBRE_WEB_PORT}:8083
+    depends_on:
+      - calibre
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -m 10 -o /dev/null http://127.0.0.1:8083/login || exit 1"]
+      interval: 1m
+      timeout: 15s
+      retries: 3
+      start_period: 10m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  calibre-cover-refresh:
+    image: lscr.io/linuxserver/calibre:latest@sha256:6a8c39ee79afe4f7ebb37e50b8d973fa3d21882a6517455a738b96c8e9f27c43
+    container_name: calibre-cover-refresh
+    networks: [media]
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - PYTHONUNBUFFERED=1
+      - CALIBRE_LIBRARY_PATH=/books
+      - CALIBRE_COVER_REFRESH_MINUTES=360
+      - CALIBRE_COVER_MIN_WIDTH=500
+      - CALIBRE_COVER_MIN_HEIGHT=750
+      - CALIBRE_COVER_REQUEST_DELAY_SECONDS=0.4
+      - CALIBRE_COVER_SMALL_ONLY=true
+      - HARDCOVER_API_KEY=${HARDCOVER_API_KEY:-}
+    volumes:
+      - type: bind
+        source: ${HOST_CONFIG_ROOT_WIN:-${HOST_CONFIG_ROOT}}/config/calibre
+        target: /config
+        bind:
+          create_host_path: false
+      - ../scripts/media:/app/scripts:ro
+      - type: bind
+        source: ${HOST_DATA_ROOT_WIN:-${HOST_DATA_ROOT}}/media/books/ebooks
+        target: /books
+        bind:
+          create_host_path: false
+    entrypoint: ["/bin/sh", "-lc"]
+    command: ["python /app/scripts/calibre_cover_refresh.py"]
+    depends_on:
+      - calibre
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  calibre-hardcover-rating-sync:
+    # Syncs Hardcover's rating/ratings_count into calibre custom columns via
+    # calibredb -- sorting the "Mejor valorados" row needs every book's
+    # rating available up front. See scripts/media/calibre_hardcover_rating_sync.py.
+    image: lscr.io/linuxserver/calibre:latest@sha256:6a8c39ee79afe4f7ebb37e50b8d973fa3d21882a6517455a738b96c8e9f27c43
+    container_name: calibre-hardcover-rating-sync
+    networks: [media]
+    environment:
+      - PYTHONUNBUFFERED=1
+      - CALIBRE_LIBRARY_PATH=/books
+      - HARDCOVER_API_KEY=${HARDCOVER_API_KEY:-}
+      - HARDCOVER_SYNC_POLL_HOURS=24
+      - HARDCOVER_SYNC_REQUEST_DELAY_SECONDS=0.5
+    volumes:
+      - ../scripts/media:/app/scripts:ro
+      - type: bind
+        source: ${HOST_DATA_ROOT_WIN:-${HOST_DATA_ROOT}}/media/books/ebooks
+        target: /books
+        bind:
+          create_host_path: false
+    entrypoint: ["/bin/sh", "-lc"]
+    command: ["HOME=/tmp python /app/scripts/calibre_hardcover_rating_sync.py"]
+    depends_on:
+      - calibre
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  calibre-fix-metadata:
+    image: lscr.io/linuxserver/calibre:latest@sha256:6a8c39ee79afe4f7ebb37e50b8d973fa3d21882a6517455a738b96c8e9f27c43
+    container_name: calibre-fix-metadata
+    networks: [media]
+    profiles: ["fix-metadata"]
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - PYTHONUNBUFFERED=1
+      - CALIBRE_LIBRARY_PATH=/books
+      - CALIBRE_FETCH_TIMEOUT_SECONDS=20
+      - CALIBRE_FIX_REQUEST_DELAY=0.5
+    volumes:
+      - type: bind
+        source: ${HOST_CONFIG_ROOT_WIN:-${HOST_CONFIG_ROOT}}/config/calibre
+        target: /config
+        bind:
+          create_host_path: false
+      - ../scripts/media:/app/scripts:ro
+      - type: bind
+        source: ${HOST_DATA_ROOT_WIN:-${HOST_DATA_ROOT}}/media/books/ebooks
+        target: /books
+        bind:
+          create_host_path: false
+    entrypoint: ["/bin/sh", "-lc"]
+    command: ["python /app/scripts/calibre_fix_metadata.py --apply --export-ids"]
+    restart: "no"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"

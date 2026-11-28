@@ -1,0 +1,10 @@
+name: videoteca
+
+networks:
+  media:
+    name: videoteca
+
+include:
+  - compose/jellyfin.yaml
+  - compose/books.yaml
+  - compose/automation.yaml
