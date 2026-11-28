@@ -364,3 +364,17 @@ footer.site a { color: var(--muted); }
 .callout p:last-child { margin: 0; }
 .post-list { list-style: none; padding: 0; margin: 0 0 80px; display: grid; gap: 18px; }
 .back { display: inline-flex; gap: 6px; text-decoration: none; color: var(--muted); font-size: 15px; }
+
+/* Install: one tab per OS. Without JS the tab bar stays hidden and all three panels show. */
+.os-tabs { display: grid; gap: 18px; }
+.os-tablist { display: flex; gap: 6px; padding: 5px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; width: max-content; max-width: 100%; }
+.os-tablist[hidden] { display: none; }
+.os-tablist button { min-height: 44px; padding: 8px 20px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-weight: 650; cursor: pointer; transition: background .2s ease, color .2s ease; }
+.os-tablist button[aria-selected="true"] { background: linear-gradient(135deg, var(--btn-a), var(--btn-b)); color: var(--btn-text); }
+.os-panel { display: grid; gap: 14px; }
+.os-panel[hidden] { display: none; }
+.os-title { margin: 8px 0 0; font-size: 18px; }
+.js-tabs .os-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.os-panel code { overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) { .js-tabs .os-panel:not([hidden]) { animation: osfade .25s ease; } }
+@keyframes osfade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }

@@ -61,7 +61,7 @@
   <section class="hero" id="top">
     <div class="wrap">
       <div>
-        <span class="eyebrow">Free &amp; open source · Windows-first</span>
+        <span class="eyebrow">Free &amp; open source · Windows, Mac &amp; Linux</span>
         <h1>You've been renting. <span class="line2">Start owning.</span></h1>
         <p class="lead">videoteca turns a PC you already have into <strong>your own streaming service</strong> for movies, shows, ebooks and audiobooks. Free, open source, one command to install. For the things that are actually yours.</p>
         <div class="actions">
@@ -403,7 +403,7 @@
         <div class="card reveal"><div class="icon"><svg aria-hidden="true"><use href="#i-tv"/></svg></div><h3>On your TV</h3><p>Works with Moonfin and the official Jellyfin apps on Samsung, LG, Android TV, phones and browsers.</p></div>
         <div class="card reveal d1"><div class="icon"><svg aria-hidden="true"><use href="#i-list"/></svg></div><h3>Letterboxd export</h3><p>What you watch becomes a CSV ready to import.</p></div>
         <div class="card reveal d2"><div class="icon"><svg aria-hidden="true"><use href="#i-shield"/></svg></div><h3>Nightly backups</h3><p>Your users, watch history and reading progress, backed up every night and checked automatically. (Settings, not your media files: keep a copy of those too.)</p></div>
-        <div class="card reveal"><div class="icon"><svg aria-hidden="true"><use href="#i-win"/></svg></div><h3>Made for Windows</h3><p>Scripts that prepare the PC: WSL2, Docker, a home-network-only firewall, and startup in the right order. Linux and macOS work too.</p></div>
+        <div class="card reveal"><div class="icon"><svg aria-hidden="true"><use href="#i-win"/></svg></div><h3>Windows, Mac or Linux</h3><p>Setup scripts for each: Docker, no sleep, and startup in the right order, waiting for your library disk. On Windows, also WSL2 and a home-network-only firewall.</p></div>
         <div class="card reveal d1"><div class="icon"><svg aria-hidden="true"><use href="#i-check"/></svg></div><h3>Checks before it breaks</h3><p>The installer validates your settings, paths and versions first, and tells you exactly what to fix.</p></div>
       </div>
       <div class="actions reveal" style="margin-top:32px">
@@ -417,10 +417,10 @@
     <div class="wrap two">
       <div class="reveal">
         <p class="kicker">No new hardware</p>
-        <h2>Runs on the PC in your closet.</h2>
+        <h2>Runs on the computer in your closet.</h2>
         <p class="sub">A small always-on PC uses about as much power as a light bulb: roughly <strong>$1.60 a month</strong> at the average US electricity price.</p>
         <ul class="specs">
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Windows 11 with virtualization turned on (or Linux or macOS with Docker)</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A Windows 11 PC, a Mac (Apple silicon or Intel), or a Linux box, Raspberry Pi 4/5 included</span></li>
           <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>8 GB of RAM; 16 GB recommended</span></li>
           <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A disk with room for your library</span></li>
         </ul>
@@ -503,14 +503,45 @@
       <div class="reveal">
         <p class="kicker">Install</p>
         <h2>Start your own library this weekend.</h2>
-        <p class="sub">One command. Free forever. The video guide walks you through every click. About 30 minutes on a fresh Windows 11 PC; on Linux and macOS, skip to step 3.</p>
+        <p class="sub">One command. Free forever. Pick your computer: each one gets its own setup scripts, then the same installer.</p>
       </div>
-      <ol class="steps reveal">
-        <li><strong>Prepare Windows.</strong> Run the seven scripts in <code>windows/</code> as Administrator (WSL2, Docker Desktop, antivirus, power, firewall, autostart). Open Docker Desktop once to accept its terms.</li>
-        <li><strong>Get videoteca.</strong> In Ubuntu (WSL2): <code>git clone</code> the repository and <code>cd videoteca</code>.</li>
-        <li><strong>Run the installer.</strong> <code>./scripts/install.sh</code> asks a few questions, checks everything, starts the apps and prints their addresses.</li>
-        <li><strong>Sign in to each app</strong> and point it at your library folders. Add a Jellyfin API key to <code>.env</code> to turn on the automations.</li>
-      </ol>
+      <div class="os-tabs reveal" data-os-tabs>
+        <div class="os-tablist" role="tablist" aria-label="Your computer" hidden>
+          <button type="button" role="tab" id="tab-win" aria-controls="os-win" aria-selected="true">Windows</button>
+          <button type="button" role="tab" id="tab-mac" aria-controls="os-mac" aria-selected="false" tabindex="-1">Mac</button>
+          <button type="button" role="tab" id="tab-linux" aria-controls="os-linux" aria-selected="false" tabindex="-1">Linux</button>
+        </div>
+        <div class="os-panel" id="os-win" role="tabpanel" aria-labelledby="tab-win">
+          <h3 class="os-title">Windows 11</h3>
+          <ol class="steps">
+            <li><strong>Prepare Windows.</strong> Run the seven scripts in <code>windows/</code> as Administrator (WSL2, Docker Desktop, antivirus, power, firewall, autostart). Open Docker Desktop once to accept its terms.</li>
+            <li><strong>Get videoteca.</strong> In Ubuntu (WSL2): <code>git clone https://github.com/edentorres/videoteca.git</code> and <code>cd videoteca</code>.</li>
+            <li><strong>Run the installer.</strong> <code>./scripts/install.sh</code> asks a few questions, checks everything, starts the apps and prints their addresses.</li>
+            <li><strong>Sign in to each app</strong> and point it at your library folders. Add a Jellyfin API key to <code>.env</code> to turn on the automations.</li>
+          </ol>
+          <p class="microcopy">About 30 minutes on a fresh PC. <a data-link="repo-windows" href="https://github.com/edentorres/videoteca/blob/main/windows/README.md">Windows guide</a></p>
+        </div>
+        <div class="os-panel" id="os-mac" role="tabpanel" aria-labelledby="tab-mac">
+          <h3 class="os-title">Mac (Apple silicon or Intel)</h3>
+          <ol class="steps">
+            <li><strong>Get videoteca.</strong> Open Terminal and run <code>git clone https://github.com/edentorres/videoteca.git</code> and <code>cd videoteca</code>.</li>
+            <li><strong>Prepare the Mac.</strong> <code>./macos/01-install-docker.sh</code> installs Docker Desktop; <code>./macos/02-power-settings.sh</code> keeps the Mac awake while plugged in.</li>
+            <li><strong>Run the installer.</strong> <code>./scripts/install.sh</code>, the same as everywhere else.</li>
+            <li><strong>Start at login</strong> (optional): <code>./macos/03-autostart.sh</code> waits for your library disk, then starts the apps.</li>
+          </ol>
+          <p class="microcopy">New: the Mac scripts haven't been run end to end on a real Mac yet. Tell us how it goes. <a data-link="repo-macos" href="https://github.com/edentorres/videoteca/blob/main/macos/README.md">Mac guide</a></p>
+        </div>
+        <div class="os-panel" id="os-linux" role="tabpanel" aria-labelledby="tab-linux">
+          <h3 class="os-title">Linux (Ubuntu, Debian, Mint, Fedora, Raspberry Pi OS)</h3>
+          <ol class="steps">
+            <li><strong>Get videoteca.</strong> <code>git clone https://github.com/edentorres/videoteca.git</code> and <code>cd videoteca</code>.</li>
+            <li><strong>Prepare the machine.</strong> <code>./linux/01-install-docker.sh</code> installs Docker from Docker's own repository. Log out and back in once.</li>
+            <li><strong>Run the installer.</strong> <code>./scripts/install.sh</code>, the same as everywhere else.</li>
+            <li><strong>Start at boot:</strong> <code>./linux/03-autostart.sh</code> adds a service that waits for your disks, then starts the apps.</li>
+          </ol>
+          <p class="microcopy">x86-64 or ARM64, Raspberry Pi 4/5 included. <a data-link="repo-linux" href="https://github.com/edentorres/videoteca/blob/main/linux/README.md">Linux guide</a></p>
+        </div>
+      </div>
       <div class="terminal reveal" role="img" aria-label="Terminal showing a successful install">
         <div class="bar"><i></i><i></i><i></i></div>
 <pre><span class="p">$</span> ./scripts/install.sh
@@ -556,7 +587,7 @@
       </details>
       <details>
         <summary>What hardware do I need?</summary>
-        <p>A Windows 11 PC with virtualization enabled, 8 GB of RAM (16 GB recommended) and a disk for your library. An old office desktop or a small mini PC works well. <a href="blog/my-home-server-hardware.html">The hardware post</a> walks through the options.</p>
+        <p>A Windows 11 PC with virtualization enabled, a Mac on a macOS version Docker Desktop supports, or 64-bit Linux (x86-64 or ARM64), with 8 GB of RAM (16 GB recommended) and a disk for your library. An old office desktop, an old Mac or a small mini PC works well. <a href="blog/my-home-server-hardware.html">The hardware post</a> walks through the options.</p>
       </details>
       <details>
         <summary>Does it cost anything?</summary>
@@ -568,11 +599,11 @@
       </details>
       <details>
         <summary>Is my library exposed to the internet?</summary>
-        <p>No. By default the apps are only reachable on your home network, and the Windows firewall rules only apply to private networks.</p>
+        <p>Not by default: the apps are reachable from your home network, so your TV and phone can use them, and nothing is set up to reach them from the internet. Don't forward their ports on your router. On Windows, the firewall rules also only apply to private networks.</p>
       </details>
       <details>
-        <summary>Can I use it on Linux or macOS?</summary>
-        <p>Yes. Install Docker and Docker Compose v2, then run the installer. The Windows scripts are only for preparing a Windows PC.</p>
+        <summary>Can I use it on a Mac or on Linux?</summary>
+        <p>Yes. Both have their own setup scripts (Docker, no sleep, start at boot or login), then the same installer: see <a href="#install">Install</a>. Every app has builds for Apple silicon and ARM64 Linux. The Linux Docker installer has been tested on Ubuntu 24.04; Debian and Fedora are supported but not yet tested. The Mac scripts are new and not yet tested end to end on a real Mac.</p>
       </details>
     </div>
   </section>

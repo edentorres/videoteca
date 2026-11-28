@@ -302,4 +302,32 @@
     // form state (hidden service list etc.) must be right even before the panel is seen
     $('#svc-list').hidden = f('video-mode').value !== 'pick';
   }
+  // ---- Install: OS tabs (picks your OS; arrow keys move between tabs)
+  var tabsRoot = $("[data-os-tabs]");
+  if (tabsRoot) {
+    var tabs = $$("[role=tab]", tabsRoot);
+    var select = function (tab, focus) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.tabIndex = on ? 0 : -1;
+        doc.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+      });
+      if (focus) tab.focus();
+    };
+    var ua = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || "";
+    var guess = /mac/i.test(ua) ? "tab-mac" : (/linux|x11/i.test(ua) && !/android/i.test(navigator.userAgent) ? "tab-linux" : "tab-win");
+    tabsRoot.classList.add("js-tabs");
+    $("[role=tablist]", tabsRoot).hidden = false;
+    select(doc.getElementById(guess));
+    tabs.forEach(function (t, i) {
+      t.addEventListener("click", function () { select(t); });
+      t.addEventListener("keydown", function (e) {
+        var j = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : null;
+        if (j === null) return;
+        e.preventDefault();
+        select(tabs[(j + tabs.length) % tabs.length], true);
+      });
+    });
+  }
 })();

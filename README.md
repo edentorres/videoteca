@@ -4,8 +4,8 @@
 
 videoteca sets up a self-hosted media center for **your own collection** with a single
 installer: movies and shows you already have (backups of your own discs, home videos, DRM-free
-purchases), ebooks and audiobooks. It runs on Docker, is built Windows-first (Windows 11 +
-WSL2), and also works on Linux and macOS.
+purchases), ebooks and audiobooks. It runs on Docker, on the computer you already have:
+**Windows 11, a Mac, or Linux**, each with its own setup scripts.
 
 > videoteca **does not include or configure any way to obtain content**. It only organizes and
 > plays what you put in your folders. See [docs/LEGAL.md](docs/LEGAL.md).
@@ -21,7 +21,7 @@ WSL2), and also works on Linux and macOS.
 | 🎧 | **Audiobookshelf** (audiobooks) | A visual theme that matches the rest |
 | 🎞️ | **Letterboxd** | Automatic export of what you watch in Jellyfin to a CSV ready to import |
 | 💾 | **Backups** | Nightly backup of every app's settings (users, watch history, reading progress), integrity-checked, keeping 7 daily + 4 weekly |
-| 🪟 | **Windows** | Scripts that get the PC ready: WSL2, Docker, antivirus exclusions, power settings, a home-network-only firewall, and autostart in the right order |
+| 🖥️ | **Windows, Mac, Linux** | Scripts that get the machine ready: Docker, no sleep, and autostart in the right order (waiting for your library disk). On Windows also WSL2, antivirus exclusions and a home-network-only firewall |
 
 ## Why it exists
 
@@ -33,21 +33,24 @@ already solved, documented, and checked automatically.
 
 ## Requirements
 
-- Windows 11 with virtualization enabled (or Linux/macOS with Docker).
+- One of: Windows 11 with virtualization enabled; a Mac (Apple silicon or Intel) on a macOS
+  version Docker Desktop supports; or 64-bit Linux (x86-64 or ARM64, Raspberry Pi 4/5 too).
 - 8 GB of RAM minimum, 16 GB recommended.
 - A disk with room for your library.
 
 ## Install
 
-**Windows:** follow [windows/README.md](windows/README.md) (7 scripts, run once), then:
+1. Prepare the machine once, with the guide for your system:
+   - **Windows:** [windows/README.md](windows/README.md) (7 PowerShell scripts)
+   - **Mac:** [macos/README.md](macos/README.md) (3 scripts)
+   - **Linux:** [linux/README.md](linux/README.md) (3 scripts)
+2. Then, in a terminal (on Windows, inside Ubuntu/WSL2):
 
 ```sh
 git clone https://github.com/edentorres/videoteca.git
 cd videoteca
 ./scripts/install.sh
 ```
-
-**Linux/macOS:** with Docker and Docker Compose v2 installed, just run `./scripts/install.sh`.
 
 The installer builds your `.env` by asking a few questions, validates everything
 (`preflight`), starts the services, waits until they are healthy, and prints their addresses.

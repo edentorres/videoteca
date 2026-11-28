@@ -14,7 +14,7 @@ echo "== 0. WSL distro behind HOST_CONFIG_ROOT_WIN (if any) =="
 # See docs/TROUBLESHOOTING.md ("An app starts without my library"). Make sure the distro is
 # Running before touching compose.
 if [ -f .env ]; then
-  host_config_root_win="$(grep -E '^HOST_CONFIG_ROOT_WIN=' .env | head -1 | cut -d= -f2-)"
+  host_config_root_win="$(grep -E '^HOST_CONFIG_ROOT_WIN=' .env | head -1 | cut -d= -f2- || true)"
 else
   host_config_root_win=""
 fi
@@ -55,6 +55,15 @@ if ! docker compose version >/dev/null 2>&1; then
   exit 1
 fi
 docker compose version
+if ! docker info >/dev/null 2>&1; then
+  case "$(uname -s)" in
+    Darwin) hint="Open Docker Desktop (Applications > Docker) and wait until it says it's running." ;;
+    Linux)  hint="Start it with: sudo systemctl start docker (and check you're in the 'docker' group: id -nG)." ;;
+    *)      hint="Start Docker Desktop." ;;
+  esac
+  echo "The Docker engine isn't answering. $hint" >&2
+  exit 1
+fi
 
 echo
 echo "== 2. .env =="
@@ -71,9 +80,17 @@ echo "OK -- $(grep -c 'container_name:' /tmp/videoteca-preflight-config.yaml) se
 
 echo
 echo "== 4. Looking for paths from another machine =="
-if grep -qE '/Users/[a-z0-9_]+/' /tmp/videoteca-preflight-config.yaml 2>/dev/null; then
-  echo "WARNING: found paths under /Users/<user>/ -- make sure HOST_DATA_ROOT and the" >&2
-  echo "scripts/patches mounts point where you want on this machine." >&2
+# A /Users/<name>/ or /home/<name>/ path for someone other than you usually means a .env
+# copied from another machine.
+me="$(id -un 2>/dev/null || echo "")"
+foreign="$(grep -oE '/(Users|home)/[A-Za-z0-9._-]+/' /tmp/videoteca-preflight-config.yaml 2>/dev/null \
+  | sort -u | grep -vE "^/(Users|home)/${me}/\$" || true)"
+if [ -n "$foreign" ]; then
+  echo "WARNING: found paths in another user's home folder:" >&2
+  echo "$foreign" | sed 's/^/  /' >&2
+  echo "Make sure HOST_DATA_ROOT and HOST_CONFIG_ROOT point where you want on this machine." >&2
+else
+  echo "OK"
 fi
 
 rm -f /tmp/videoteca-preflight-config.yaml /tmp/videoteca-preflight-config.err
@@ -84,7 +101,7 @@ echo "== 5. Images without a pinned version =="
 # (calibre-web, audiobookshelf, jellyfin) have files from patches/ bind-mounted over paths
 # inside their code -- a loose :latest/:main can pull a version whose internal layout no
 # longer matches the patch, silently.
-unpinned="$(grep -rnE "image:\s*\S+:(latest|main)\"?\s*$" compose/*.yaml || true)"
+unpinned="$(grep -nE "image:[[:space:]]*[^[:space:]]+:(latest|main)\"?[[:space:]]*$" compose/*.yaml || true)"
 if [ -n "$unpinned" ]; then
   echo "WARNING: image(s) not pinned by digest -- add @sha256:... (docker image inspect" >&2
   echo "<image> --format='{{index .RepoDigests 0}}' against the one you already run):" >&2

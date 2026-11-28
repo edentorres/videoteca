@@ -55,6 +55,23 @@ The thumbnail cache must live in `/config/cache` (`CACHE_DIRECTORY`, already set
 recreated the container with the cache inside the image, clear it from **Admin → Configuration
 → Refresh thumbnail cache**.
 
+## Mac: the apps don't see my external disk
+
+Docker Desktop only reaches folders it shares; `/Users` and `/Volumes` are shared by default
+(Docker Desktop > Settings > Resources > File sharing). Check the disk is mounted
+(`ls /Volumes`) before starting, and if macOS asked whether bash or Docker may access a
+removable volume, allow it (System Settings > Privacy & Security > Files and Folders).
+
+## Linux: "permission denied while trying to connect to the Docker daemon"
+
+Your user isn't in the `docker` group yet, or you haven't logged out since joining it:
+`sudo usermod -aG docker "$USER"`, then log out and back in. Check with `id -nG`.
+
+## Linux: the apps started with an empty library after a reboot
+
+The disk wasn't mounted yet. Mount it through `/etc/fstab` and use `linux/03-autostart.sh`,
+whose service waits for the library and config folders before starting anything.
+
 ## The stack won't start / `docker compose config` fails
 
 Run `./scripts/preflight.sh`. The most common cause is a relative `HOST_DATA_ROOT`: it must be

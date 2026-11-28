@@ -4,8 +4,11 @@
 
 - **Windows 11:** run the scripts in [windows/README.md](../windows/README.md) in order. Open
   Docker Desktop once by hand to accept its terms.
-- **Linux/macOS:** install Docker and Docker Compose v2 (`docker compose version` must report
-  2.20 or later).
+- **Mac:** [macos/README.md](../macos/README.md): Docker Desktop and power settings.
+- **Linux:** [linux/README.md](../linux/README.md): Docker Engine + Compose from Docker's
+  repository, and optional no-sleep.
+
+Whatever you use, `docker compose version` must report 2.20 or later.
 
 ## 2. Organize your library
 

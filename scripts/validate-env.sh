@@ -11,10 +11,18 @@ if [ ! -f .env ]; then
   exit 1
 fi
 
-# shellcheck disable=SC1091
-set -a
-source .env
-set +a
+# Read .env the way Docker Compose does (NAME=value, the rest of the line is the value,
+# optional surrounding quotes) instead of sourcing it as shell: paths with spaces, & or |
+# are normal (e.g. "/Volumes/My Disk") and must not be executed.
+while IFS= read -r line || [ -n "$line" ]; do
+  line="${line%$'\r'}"
+  case "$line" in ''|'#'*) continue ;; esac
+  key="${line%%=*}"
+  val="${line#*=}"
+  case "$key" in *[!A-Za-z0-9_]*|[0-9]*|'') continue ;; esac
+  case "$val" in \"*\") val="${val#\"}"; val="${val%\"}" ;; \'*\') val="${val#\'}"; val="${val%\'}" ;; esac
+  export "$key=$val"
+done < .env
 
 missing=()
 warn=()

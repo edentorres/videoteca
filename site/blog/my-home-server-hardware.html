@@ -63,7 +63,7 @@
         <li><strong>macOS is forgiving where Linux isn't.</strong> Its file system ignores upper/lower case by default, so a path written as <code>Movies</code> worked on the Mac and broke everywhere else. videoteca now reads every library path from settings instead of guessing.</li>
         <li><strong>External drives and sleep don't mix.</strong> A server disk has to stay mounted 24/7. Disks that disconnect, or come back "dirty", cause problems that look like data loss.</li>
       </ul>
-      <p>Docker Desktop only supports the current macOS and the two versions before it (<a href="https://docs.docker.com/desktop/setup/install/mac-install/" rel="noopener">Docker docs</a>), so a very old Mac may not qualify. Honest note: I now run videoteca on Windows; the Mac install is supported but not yet tested end to end. If you try it, tell me how it goes.</p>
+      <p>Docker Desktop only supports the current macOS and the two versions before it (<a href="https://docs.docker.com/desktop/setup/install/mac-install/" rel="noopener">Docker docs</a>), so a very old Mac may not qualify. videoteca now has Mac setup scripts: they install Docker Desktop, keep the Mac awake while plugged in, and start everything at login only once your external disk is mounted. Honest note: I now run videoteca on Windows, and those scripts haven't been run end to end on a real Mac yet. If you try them, tell me how it goes.</p>
 
       <h2>Path 3: what I run today (a small, quiet, cheap-to-run box)</h2>
       <p>Today everything runs on a mini PC built for this:</p>
@@ -99,7 +99,7 @@
 
       <h2>Which path should you take?</h2>
       <ul>
-        <li><strong>Have an old PC?</strong> Start there. Free.</li>
+        <li><strong>Have an old PC?</strong> Start there. Free. Windows 11 works, and so does Linux if you'd rather wipe it (a Raspberry Pi 4/5 too).</li>
         <li><strong>Only a Mac?</strong> Try it, and expect to be an early tester.</li>
         <li><strong>Want it quiet, small and always on?</strong> A mini PC with drive bays.</li>
       </ul>
