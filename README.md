@@ -40,6 +40,12 @@ already solved, documented, and checked automatically.
 
 ## Install
 
+**Not a terminal person?** There are double-click installers for Windows and Mac that set
+up Docker, the apps and your account for you, finishing in a browser page. See
+[installer/README.md](installer/README.md); ready-made downloads come with the first release.
+
+The manual way:
+
 1. Prepare the machine once, with the guide for your system:
    - **Windows:** [windows/README.md](windows/README.md) (7 PowerShell scripts)
    - **Mac:** [macos/README.md](macos/README.md) (3 scripts)

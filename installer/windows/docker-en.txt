@@ -1,0 +1,16 @@
+﻿What this installer does
+
+1. Checks that this computer can run videoteca.
+
+2. Installs Docker Desktop, if you don't have it. videoteca's apps run inside Docker. Docker Desktop is made by Docker, Inc. It's free for personal use, education, non-commercial open source, and businesses with fewer than 250 employees and less than US$10 million a year in revenue. By continuing, you accept Docker's terms:
+   https://www.docker.com/legal/docker-subscription-service-agreement/
+
+   Windows will ask for permission once (click Yes). It may also need to restart; videoteca continues by itself after you sign in again.
+
+3. Downloads the apps (about 2 GB): Jellyfin for movies and shows, Bookflix (Calibre-Web) for ebooks, and Audiobookshelf for audiobooks. They're free and open source.
+
+4. Opens a page in your browser where you choose your name and password. That's it.
+
+You need an internet connection during the installation. After that, your library works at home without one.
+
+videoteca is free and open source (GPL-3.0). It isn't affiliated with Docker, Jellyfin, Calibre-Web or Audiobookshelf.

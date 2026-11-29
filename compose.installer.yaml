@@ -1,0 +1,134 @@
+# Used only by the Windows and Mac installers (installer/), on top of compose.yaml.
+# The installers put this in .env, so every `docker compose` run in this folder picks it up:
+#   COMPOSE_FILE=compose.yaml<sep>compose.installer.yaml   (sep is ; on Windows, : on macOS)
+#
+# What changes compared with a manual install:
+#   1. Each app's settings live in one Docker volume (videoteca-appdata) instead of a host
+#      folder. On Docker Desktop, SQLite databases on a Windows or macOS folder are slow and
+#      can lock up; inside a volume they're on the VM's own disk. It also removes the
+#      "WSL distro not running yet" race (see docs/TROUBLESHOOTING.md): there's no distro.
+#      Your library (movies, books, audiobooks) and the nightly backups stay in normal
+#      folders under HOST_DATA_ROOT, where you can see them.
+#   2. Adds `setup`: the first-run wizard and home page at http://localhost:8099 (this
+#      computer only). It creates your account in the three apps through their APIs.
+#
+# Compose merges `volumes` by container path, so each entry below replaces the bind mount
+# with the same target in compose/*.yaml. Paths here are relative to THIS file's folder (the
+# repo root), unlike the files under compose/.
+# The subpaths must exist before a container mounts them: the installers create them with
+# `docker compose run --rm setup-init` (below) before the first `up`.
+
+x-appdata: &appdata
+  type: volume
+  source: appdata
+
+volumes:
+  appdata:
+    name: videoteca-appdata
+
+services:
+  jellyfin:
+    volumes:
+      - { <<: *appdata, target: /config, volume: { subpath: config/jellyfin } }
+
+  audiobookshelf:
+    volumes:
+      - { <<: *appdata, target: /config, volume: { subpath: config/audiobookshelf } }
+      - { <<: *appdata, target: /metadata, volume: { subpath: metadata/audiobookshelf } }
+
+  calibre:
+    volumes:
+      - { <<: *appdata, target: /config, volume: { subpath: config/calibre } }
+
+  calibre-web:
+    volumes:
+      - { <<: *appdata, target: /config, volume: { subpath: config/calibre-web } }
+
+  calibre-cover-refresh:
+    volumes:
+      - { <<: *appdata, target: /config, volume: { subpath: config/calibre } }
+
+  calibre-fix-metadata:
+    volumes:
+      - { <<: *appdata, target: /config, volume: { subpath: config/calibre } }
+
+  media-ops:
+    volumes:
+      - { <<: *appdata, target: /jellyfin-data, read_only: true, volume: { subpath: config/jellyfin } }
+      - { <<: *appdata, target: /root/.local/state/media-ops, volume: { subpath: state/media-ops } }
+      - { <<: *appdata, target: /root/.config/media-ops, volume: { subpath: config/media-ops } }
+
+  config-backup:
+    volumes:
+      - { <<: *appdata, target: /src }
+
+  # One-shot: creates the folders inside the volume (and the library folders, in case the
+  # disk is new). Run by the installers before every start; harmless when they exist.
+  setup-init:
+    image: python:3.12-slim@sha256:57cd7c3a7a273101a6485ba99423ee568157882804b1124b4dd04266317710de
+    profiles: ["init"]
+    network_mode: none
+    volumes:
+      - { <<: *appdata, target: /appdata }
+      - type: bind
+        source: ${HOST_DATA_ROOT_WIN:-${HOST_DATA_ROOT}}
+        target: /data
+        bind:
+          create_host_path: false
+    command:
+      - sh
+      - -c
+      - >
+        cd /appdata &&
+        mkdir -p config/jellyfin config/audiobookshelf config/calibre config/calibre-web
+        config/media-ops metadata/audiobookshelf state/media-ops state/setup &&
+        chown -R ${PUID}:${PGID} config/jellyfin config/calibre config/calibre-web &&
+        mkdir -p /data/media/movies /data/media/series /data/media/books/ebooks
+        /data/media/books/audiobooks /data/backups/config &&
+        echo appdata-ok
+
+  # First-run wizard + home page. Runs on the calibre image (already pulled for the
+  # `calibre` service) because it needs calibredb to create an empty ebook library.
+  setup:
+    image: lscr.io/linuxserver/calibre:latest@sha256:6a8c39ee79afe4f7ebb37e50b8d973fa3d21882a6517455a738b96c8e9f27c43
+    container_name: videoteca-setup
+    networks: [media]
+    entrypoint: ["/opt/calibre/calibre-debug", "/app/server.py"]
+    environment:
+      - TZ=${TZ}
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - HOST_LAN_IP=${HOST_LAN_IP:-}
+      - HOST_DATA_ROOT_SHOWN=${HOST_DATA_ROOT_WIN:-${HOST_DATA_ROOT}}
+      - JELLYFIN_PORT=${JELLYFIN_PORT}
+      - CALIBRE_WEB_PORT=${CALIBRE_WEB_PORT}
+      - AUDIOBOOKSHELF_PORT=${AUDIOBOOKSHELF_PORT}
+      - SETUP_PORT=${SETUP_PORT:-8099}
+    volumes:
+      - ./setup:/app:ro
+      - ./scripts/media-ops:/media-ops:ro
+      - { <<: *appdata, target: /state, volume: { subpath: state/setup } }
+      - type: bind
+        source: ${HOST_DATA_ROOT_WIN:-${HOST_DATA_ROOT}}/media/books/ebooks
+        target: /books
+        bind:
+          create_host_path: false
+      # The wizard writes the Jellyfin API key it creates into .env, so media-ops gets it on
+      # the next `docker compose up -d`. Edited in place (a file bind mount can't be renamed).
+      - type: bind
+        source: ./.env
+        target: /host.env
+    ports:
+      - 127.0.0.1:${SETUP_PORT:-8099}:8099
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -m 5 -o /dev/null http://127.0.0.1:8099/api/state || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"

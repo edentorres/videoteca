@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>videoteca</title>
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="icon.svg" alt="" width="28" height="28"> videoteca</div>
+  <button type="button" class="lang" id="lang" data-t="otherLang">Español</button>
+</header>
+
+<main>
+  <p class="loading" id="loading" data-t="loading">Loading…</p>
+
+  <!-- 1. Welcome + account -->
+  <section id="v-welcome" hidden>
+    <h1 data-t="welcomeTitle">Let's set up your videoteca</h1>
+    <p class="lead" data-t="welcomeLead">Choose a name and a password. You'll use them to sign in to your movies, your books and your audiobooks, on this computer, your TV and your phone.</p>
+    <form id="account" class="card" novalidate>
+      <label for="name" data-t="nameLabel">Your name</label>
+      <input id="name" name="name" autocomplete="username" maxlength="40" required>
+      <p class="hint" data-t="nameHint">Letters, numbers and spaces. For example: Mom.</p>
+      <label for="password" data-t="passLabel">Password</label>
+      <div class="pass">
+        <input id="password" name="password" type="password" autocomplete="new-password" minlength="6" maxlength="128" required>
+        <button type="button" id="show" class="ghost small" data-t="show">Show</button>
+      </div>
+      <p class="hint" data-t="passHint">At least 6 characters. Write it down somewhere safe.</p>
+      <p class="error" id="form-error" role="alert" hidden></p>
+      <button type="submit" class="primary" data-t="start">Set it up</button>
+    </form>
+  </section>
+
+  <!-- 2. Progress -->
+  <section id="v-progress" hidden>
+    <h1 data-t="progressTitle">Setting things up…</h1>
+    <p class="lead" data-t="progressLead">This takes a few minutes the first time. You can leave this page open and do something else.</p>
+    <ol class="steps card" id="steps"></ol>
+    <div class="error-box" id="run-error" hidden>
+      <p><strong data-t="failedTitle">Something didn't work.</strong> <span id="run-error-text"></span></p>
+      <button type="button" class="primary" id="retry" data-t="retry">Try again</button>
+    </div>
+  </section>
+
+  <!-- 3. Home -->
+  <section id="v-home" hidden>
+    <h1><span data-t="hi">Hi</span>, <span id="user"></span></h1>
+    <p class="lead" data-t="homeLead">Your library is ready. Sign in to each app with the name and password you chose.</p>
+
+    <div class="apps">
+      <a class="app movies" id="a-jellyfin" target="_blank" rel="noopener">
+        <span class="app-name" data-t="movies">Movies &amp; shows</span>
+        <span class="app-sub">Jellyfin</span>
+      </a>
+      <a class="app books" id="a-books" target="_blank" rel="noopener">
+        <span class="app-name" data-t="books">Books</span>
+        <span class="app-sub">Bookflix</span>
+      </a>
+      <a class="app audio" id="a-audiobooks" target="_blank" rel="noopener">
+        <span class="app-name" data-t="audiobooks">Audiobooks</span>
+        <span class="app-sub">Audiobookshelf</span>
+      </a>
+    </div>
+
+    <h2 data-t="addTitle">Adding your things</h2>
+    <div class="card add">
+      <div>
+        <h3 data-t="movies">Movies &amp; shows</h3>
+        <p data-t="addMovies">Copy each movie into this folder, in its own folder named like "The General (1926)":</p>
+        <code id="f-movies"></code>
+        <p data-t="addShows">Shows go here, one folder per show:</p>
+        <code id="f-shows"></code>
+      </div>
+      <div>
+        <h3 data-t="audiobooks">Audiobooks</h3>
+        <p data-t="addAudio">One folder per book, with its MP3 or M4B files inside:</p>
+        <code id="f-audio"></code>
+      </div>
+      <div>
+        <h3 data-t="books">Books</h3>
+        <p data-t="addBooks">Open Bookflix and use the Upload button (EPUB works best).</p>
+      </div>
+      <div class="rescan">
+        <button type="button" class="primary" id="rescan" data-t="rescan">I added files, check now</button>
+        <span id="rescan-msg" role="status"></span>
+        <p class="hint" data-t="rescanHint">videoteca also checks by itself every hour.</p>
+      </div>
+    </div>
+
+    <section id="lan" hidden>
+      <h2 data-t="tvTitle">On your TV and phone</h2>
+      <div class="card">
+        <p data-t="tvText">On your TV, install the Jellyfin app (Samsung, LG, Android TV, Fire TV, Apple TV) and, when it asks for a server, type:</p>
+        <code id="u-tv"></code>
+        <p data-t="phoneText">On your phone, open these in the browser (same Wi-Fi as this computer):</p>
+        <ul class="urls">
+          <li><span data-t="books">Books</span>: <code id="u-books"></code></li>
+          <li><span data-t="audiobooks">Audiobooks</span>: <code id="u-audio"></code></li>
+          <li><span data-t="movies">Movies &amp; shows</span>: <code id="u-movies"></code></li>
+        </ul>
+        <p class="hint" data-t="lanHint">This computer has to be on and awake for them to work.</p>
+      </div>
+    </section>
+    <p class="foot hint" data-t="bookmark">Tip: bookmark this page. It's always at http://localhost:8099 on this computer.</p>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

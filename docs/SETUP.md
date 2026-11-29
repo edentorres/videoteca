@@ -1,5 +1,8 @@
 # Install and first run
 
+This is the manual install. For the double-click installers (Windows, Mac) see
+[installer/README.md](../installer/README.md).
+
 ## 1. Prepare the machine
 
 - **Windows 11:** run the scripts in [windows/README.md](../windows/README.md) in order. Open

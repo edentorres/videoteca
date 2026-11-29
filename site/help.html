@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installer Help · videoteca</title>
+<meta name="description" content="Help with the videoteca installer for Windows and Mac: security warnings, virtualization, Docker, using it on your TV, and uninstalling.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23111827'/><path d='M24 18l22 14-22 14z' fill='%23a78bfa'/></svg>">
+<link rel="stylesheet" href="assets/style.css">
+<script>
+  document.documentElement.classList.add('js');
+  setTimeout(function () { if (!window.__videoteca) document.documentElement.classList.remove('js'); }, 2500);
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="videoteca home">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1b1730"/><path d="M24 18l22 14-22 14z" fill="#a78bfa"/></svg>
+      videoteca
+    </a>
+    <nav class="links" aria-label="Main">
+      <a class="wide" href="./#bill">Why own</a>
+      <a class="wide" href="./#calculator">Calculator</a>
+      <a class="wide" href="./#videos">Video guide</a>
+      <a href="blog/">Blog</a>
+      <a class="cta" href="./#install">Install</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <header class="post-head">
+    <div class="wrap narrow">
+      <p class="kicker">Help</p>
+      <h1>Installing videoteca</h1>
+      <p class="sub">The installer sets up everything for you: Docker, the three apps, your folders and your account. If something stops you, it's probably one of these.</p>
+    </div>
+  </header>
+  <div class="wrap narrow prose">
+    <p><a href="#windows">Windows</a> · <a href="#mac">Mac</a> · <a href="#after">After installing</a> · <a href="#uninstall">Uninstalling</a> · <a href="#es">En español</a></p>
+
+    <h2 id="windows">Windows</h2>
+    <h3>"Windows protected your PC"</h3>
+    <p>That's SmartScreen. It warns about any program that isn't signed with a paid certificate, and videoteca doesn't have one yet. Click <strong>More info</strong>, then <strong>Run anyway</strong>. You only see it once.</p>
+
+    <h3>"Virtualization turned off"</h3>
+    <p>Docker needs a processor feature called virtualization. Almost every PC from the last ten years has it, but some ship with it turned off. To turn it on:</p>
+    <ol>
+      <li>Restart the PC and, while it starts, press the setup key over and over. It's usually <kbd>F2</kbd>, <kbd>Del</kbd>, <kbd>F10</kbd> or <kbd>Esc</kbd>; the first screen often says which one.</li>
+      <li>Look for an option named <strong>Intel Virtualization Technology</strong>, <strong>VT-x</strong>, <strong>SVM Mode</strong> or <strong>AMD-V</strong>, usually under "Advanced" or "CPU configuration", and set it to <strong>Enabled</strong>.</li>
+      <li>Save and exit (often <kbd>F10</kbd>), then open the installer again.</li>
+    </ol>
+    <p>The menus differ by brand; searching the web for your PC model plus "enable virtualization" finds the exact steps.</p>
+
+    <h3>It asked to restart or sign out</h3>
+    <p>That's normal the first time Docker is installed. After you sign back in, the installer carries on by itself.</p>
+
+    <h3>Docker showed a welcome window</h3>
+    <p>Docker Desktop may ask you to sign in or answer a survey the first time. You can skip both; videoteca doesn't need a Docker account.</p>
+
+    <h2 id="mac">Mac</h2>
+    <h3>"Apple could not verify…" / "can't be opened"</h3>
+    <p>macOS blocks apps that aren't registered with Apple's paid developer program, and videoteca isn't yet. To open it anyway:</p>
+    <ol>
+      <li>Click <strong>Done</strong> on the message.</li>
+      <li>Open <strong>System Settings › Privacy &amp; Security</strong>, scroll down, and click <strong>Open Anyway</strong> next to "Install videoteca".</li>
+      <li>Confirm with your password. You only do this once.</li>
+    </ol>
+
+    <h3>It asked for my password</h3>
+    <p>Installing Docker Desktop needs it, once. videoteca never sees or stores your Mac password.</p>
+
+    <h2 id="after">After installing</h2>
+    <h3>Where do I put my movies and books?</h3>
+    <p>In the folders the installer made inside <strong>Videoteca</strong> (in your user folder unless you picked another place). There are shortcuts on your desktop. New files show up within the hour, or right away if you press <strong>I added files, check now</strong> on the videoteca home page.</p>
+
+    <h3>Watching on the TV or phone</h3>
+    <p>Install the free <strong>Jellyfin</strong> app on the TV or phone and type the address shown on the videoteca home page (it looks like <code>http://192.168.1.20:8096</code>). The computer has to be on and on the same home network. For books, the home page shows the address for your phone's browser.</p>
+
+    <h3>The page says it can't connect</h3>
+    <p>videoteca runs inside Docker Desktop, so Docker has to be running. Open <strong>Docker Desktop</strong>, wait until it says it's running, then use the <strong>Start videoteca</strong> shortcut (Windows) or open the installer again (Mac).</p>
+
+    <h2 id="uninstall">Uninstalling</h2>
+    <p><strong>Windows:</strong> Settings › Apps › Installed apps › videoteca › Uninstall. <strong>Mac:</strong> run <code>~/Library/Application Support/videoteca/installer/macos/uninstall.sh</code> in Terminal.</p>
+    <p>Uninstalling keeps your library folder and your settings, so reinstalling picks up where you left off. To delete the settings too (accounts, watch history), run <code>docker volume rm videoteca-appdata</code> in a terminal afterwards. That can't be undone. Your movie and book files are never deleted by videoteca; remove the Videoteca folder yourself if you want them gone. Docker Desktop stays installed; remove it like any other app if nothing else uses it.</p>
+
+    <h2 id="es">En español</h2>
+    <ul>
+      <li><strong>"Windows protegió su PC":</strong> tocá <strong>Más información</strong> y después <strong>Ejecutar de todas formas</strong>. Aparece porque videoteca todavía no tiene un certificado pago.</li>
+      <li><strong>"La virtualización está desactivada":</strong> reiniciá, entrá a la BIOS (<kbd>F2</kbd>, <kbd>Supr</kbd>, <kbd>F10</kbd> o <kbd>Esc</kbd>) y activá <strong>Intel Virtualization Technology / VT-x</strong> o <strong>SVM / AMD-V</strong>. Guardá, salí y abrí el instalador de nuevo.</li>
+      <li><strong>Pidió reiniciar o cerrar sesión:</strong> es normal la primera vez. Al volver a entrar, el instalador sigue solo.</li>
+      <li><strong>Mac, "no se puede verificar":</strong> tocá Listo, abrí <strong>Ajustes del Sistema › Privacidad y seguridad</strong> y tocá <strong>Abrir igualmente</strong>. Una sola vez.</li>
+      <li><strong>En la tele o el celu:</strong> instalá la app gratis <strong>Jellyfin</strong> y escribí la dirección que muestra la página de inicio de videoteca. La compu tiene que estar prendida y en la misma red de casa.</li>
+      <li><strong>"No se puede conectar":</strong> abrí <strong>Docker Desktop</strong>, esperá a que esté funcionando y usá el acceso <strong>Arrancar videoteca</strong> (en Mac, abrí el instalador de nuevo).</li>
+      <li><strong>Desinstalar</strong> deja tu carpeta y tu configuración. Para borrar la configuración también: <code>docker volume rm videoteca-appdata</code> (no se puede deshacer).</li>
+    </ul>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>videoteca · free and open source (GPL-3.0)</span>
+    <nav aria-label="Footer"><a href="./">Home</a> <a href="https://github.com/edentorres/videoteca" rel="noopener">GitHub</a></nav>
+  </div>
+</footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+# Builds the Windows (.exe) and Mac (.dmg) installers. See installer/README.md.
+# - Every push that touches the installers or what they ship: build + smoke tests, and the
+#   files are kept as workflow artifacts (Actions > this run > Artifacts) for 14 days.
+# - A tag like v1.2.0: the same, plus a GitHub Release with both files attached, which is
+#   what the site's download buttons point to (releases/latest/download/...).
+name: installers
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths:
+      - "installer/**"
+      - "setup/**"
+      - "compose.yaml"
+      - "compose.installer.yaml"
+      - "compose/**"
+      - "patches/**"
+      - "scripts/**"
+      - ".github/workflows/installers.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the PowerShell scripts parse
+        shell: pwsh
+        run: |
+          $bad = 0
+          foreach ($f in Get-ChildItem installer/windows/*.ps1) {
+            $err = $null
+            [System.Management.Automation.PSParser]::Tokenize((Get-Content $f -Raw), [ref]$err) | Out-Null
+            if ($err) { $bad++; $err | ForEach-Object { "::error file=$($f.Name)::$($_.Message)" } }
+            # Windows PowerShell 5.1 misreads non-ASCII in BOM-less .ps1 files
+            if ((Get-Content $f -Raw) -match '[^\x00-\x7F]') { $bad++; "::error file=$($f.Name)::non-ASCII character" }
+          }
+          if ($bad) { exit 1 }
+
+      - name: Stage the files the installer ships
+        shell: pwsh
+        run: |
+          $dst = "installer/windows/payload"
+          Get-Content installer/payload.txt | Where-Object { $_ -and -not $_.StartsWith('#') -and -not $_.StartsWith('installer/macos') } | ForEach-Object {
+            $to = Join-Path $dst $_
+            New-Item -ItemType Directory -Force (Split-Path $to) | Out-Null
+            Copy-Item $_ $to -Recurse -Force
+          }
+          Get-ChildItem $dst -Recurse -File | Measure-Object | ForEach-Object { "$($_.Count) files staged" }
+
+      - name: Build the .exe
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y | Out-Null }
+          $ver = "0.0.0-dev.${{ github.run_number }}"
+          if ("${{ github.ref_type }}" -eq "tag") { $ver = "${{ github.ref_name }}".TrimStart("v") }
+          & $iscc "/DAppVersion=$ver" installer/windows/videoteca.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-Item installer/windows/output/videoteca-setup-windows.exe | Select-Object Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: videoteca-setup-windows
+          path: installer/windows/output/videoteca-setup-windows.exe
+          retention-days: 14
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lint the shell scripts
+        run: |
+          brew list shellcheck >/dev/null 2>&1 || brew install shellcheck
+          for f in installer/macos/*.sh; do bash -n "$f"; done
+          shellcheck -S warning -s bash installer/macos/*.sh
+
+      - name: Smoke-test the install steps on a real Mac
+        run: |
+          export HOME="$RUNNER_TEMP/home"; mkdir -p "$HOME/Desktop"
+          P="$RUNNER_TEMP/payload"; mkdir -p "$P/installer"
+          cp -R compose.yaml compose.installer.yaml compose patches scripts setup .env.example LICENSE README.md "$P/"
+          cp -R installer/macos "$P/installer/"
+          S="$P/installer/macos/install.sh"
+          bash "$S" t title
+          bash "$S" check || true   # runners may have little free disk; this only checks it runs
+          bash "$S" need-docker
+          bash "$S" prepare "$P" "$RUNNER_TEMP/My Library" "autostart,lan,"
+          bash "$S" prepare "$P" "$RUNNER_TEMP/My Library" "autostart,lan,"
+          A="$HOME/Library/Application Support/videoteca"
+          grep -E '^(HOST_DATA_ROOT|TZ|BIND_IP|COMPOSE_FILE|JELLYFIN_PORT|SETUP_PORT|HOST_LAN_IP)=' "$A/.env"
+          test "$(grep -c '^JELLYFIN_PORT=' "$A/.env")" = 1
+          VIDEOTECA_LAUNCHAGENTS="$RUNNER_TEMP/la" bash "$S" shortcuts "autostart,"
+          plutil -lint "$RUNNER_TEMP/la/org.videoteca.start.plist" "$HOME/Desktop/videoteca.webloc"
+          ls -la "$HOME/Desktop"
+
+      - name: Build "Install videoteca.app" and the .dmg
+        run: |
+          set -e
+          OUT="$RUNNER_TEMP/dmg"; mkdir -p "$OUT"
+          APP="$OUT/Install videoteca.app"
+          osacompile -o "$APP" installer/macos/installer.applescript
+          P="$APP/Contents/Resources/payload"; mkdir -p "$P"
+          grep -vE '^(#|$)' installer/payload.txt | grep -v '^installer/windows' | while read -r item; do
+            mkdir -p "$P/$(dirname "$item")"; cp -R "$item" "$P/$item"
+          done
+          # Icon: the applet's default icon file is applet.icns.
+          ICONSET="$RUNNER_TEMP/videoteca.iconset"; mkdir -p "$ICONSET"
+          for s in 16 32 128 256 512; do
+            sips -z $s $s installer/macos/icon-1024.png --out "$ICONSET/icon_${s}x${s}.png" >/dev/null
+            sips -z $((s*2)) $((s*2)) installer/macos/icon-1024.png --out "$ICONSET/icon_${s}x${s}@2x.png" >/dev/null
+          done
+          iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/applet.icns"
+          # Ad-hoc signature (not a Developer ID: see installer/README.md about Gatekeeper).
+          codesign --force --deep -s - "$APP"
+          cp installer/macos/READ-ME-FIRST.txt "$OUT/"
+          hdiutil create -volname "videoteca" -srcfolder "$OUT" -ov -format UDZO videoteca-mac.dmg
+          ls -la videoteca-mac.dmg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: videoteca-mac
+          path: videoteca-mac.dmg
+          retention-days: 14
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" dist/videoteca-setup-windows.exe dist/videoteca-mac.dmg \
+            --repo "${{ github.repository }}" --title "videoteca ${{ github.ref_name }}" \
+            --notes "Installers for Windows and Mac. See https://edentorres.github.io/videoteca/help.html"

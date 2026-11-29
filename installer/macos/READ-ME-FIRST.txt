@@ -1,0 +1,34 @@
+videoteca for Mac
+=================
+
+1. Double-click "Install videoteca".
+
+2. The first time, your Mac may say it "can't verify" the app. That's because videoteca
+   isn't paid into Apple's developer program yet, not because something is wrong. To open it:
+     - Click "Done" (or "OK") on that message.
+     - Open System Settings > Privacy & Security, scroll down, and click "Open Anyway"
+       next to "Install videoteca". Confirm with your password.
+   You only do this once.
+
+3. Follow the steps. At the end, a page opens in your browser where you choose your name
+   and password.
+
+Help: https://edentorres.github.io/videoteca/help.html
+
+
+videoteca para Mac
+==================
+
+1. Hacé doble clic en "Install videoteca".
+
+2. La primera vez, la Mac puede decir que "no puede verificar" la app. Es porque videoteca
+   todavía no paga el programa de desarrolladores de Apple, no porque haya algo mal. Para abrirla:
+     - Tocá "Listo" (u "OK") en ese mensaje.
+     - Abrí Ajustes del Sistema > Privacidad y seguridad, bajá y tocá "Abrir igualmente"
+       al lado de "Install videoteca". Confirmá con tu contraseña.
+   Esto se hace una sola vez.
+
+3. Seguí los pasos. Al final se abre una página en el navegador donde elegís tu nombre y
+   contraseña.
+
+Ayuda: https://edentorres.github.io/videoteca/help.html

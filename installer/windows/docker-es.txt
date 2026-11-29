@@ -1,0 +1,16 @@
+﻿Qué hace este instalador
+
+1. Revisa que esta computadora pueda usar videoteca.
+
+2. Instala Docker Desktop, si no lo tenés. Las apps de videoteca funcionan adentro de Docker. Docker Desktop es de Docker, Inc. Es gratis para uso personal, educación, código abierto sin fines comerciales y empresas con menos de 250 empleados y menos de US$10 millones de facturación al año. Al continuar, aceptás los términos de Docker:
+   https://www.docker.com/legal/docker-subscription-service-agreement/
+
+   Windows te va a pedir permiso una vez (tocá Sí). Puede que también necesite reiniciar; videoteca sigue sola cuando vuelvas a entrar.
+
+3. Descarga las apps (unos 2 GB): Jellyfin para películas y series, Bookflix (Calibre-Web) para ebooks y Audiobookshelf para audiolibros. Son gratis y de código abierto.
+
+4. Abre una página en el navegador donde elegís tu nombre y contraseña. Nada más.
+
+Necesitás conexión a internet durante la instalación. Después, tu biblioteca funciona en casa sin internet.
+
+videoteca es gratis y de código abierto (GPL-3.0). No está afiliada a Docker, Jellyfin, Calibre-Web ni Audiobookshelf.

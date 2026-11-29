@@ -1,0 +1,22 @@
+# What the installers copy into the install folder (one path per line, relative to the repo
+# root; folders are copied whole). Read by .github/workflows/installers.yml.
+compose.yaml
+compose.installer.yaml
+compose
+patches
+scripts
+setup
+.env.example
+LICENSE
+README.md
+installer/windows/install.ps1
+installer/windows/find-docker.ps1
+installer/windows/admin-steps.ps1
+installer/windows/start-videoteca.ps1
+installer/windows/uninstall.ps1
+installer/windows/strings.json
+installer/windows/videoteca.ico
+installer/macos/install.sh
+installer/macos/start-videoteca.sh
+installer/macos/uninstall.sh
+installer/macos/strings.sh
