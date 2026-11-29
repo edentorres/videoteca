@@ -24,7 +24,7 @@ LOG="$LOG_DIR/install.log"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 DMG_MOUNT="/Volumes/Docker"
 
-LANGCODE="en"
+export LANGCODE="en"   # read by strings.sh
 case "$(defaults read -g AppleLanguages 2>/dev/null | sed -n 2p | tr -d ' ",')" in es*) LANGCODE="es" ;; esac
 # shellcheck source=strings.sh
 . "$HERE/strings.sh"
