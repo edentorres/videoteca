@@ -381,7 +381,7 @@ footer.site a { color: var(--muted); }
 
 /* Real screenshots: hero (desktop + phone overlap) and the app tour */
 .screen img { display: block; width: 100%; height: auto; }
-.shot-stack { padding: 0 0 28px; }
+.shot-stack { position: relative; padding: 0 0 28px; }
 .shot-stack figcaption { padding-right: 30%; text-align: left; }
 .shot-stack .phone { position: absolute; right: -6px; bottom: 0; width: 26%; max-width: 150px; height: auto; border-radius: 18px; border: 3px solid #1b2032; box-shadow: var(--shadow); }
 @media (min-width: 960px) { .shot-stack .phone { right: -22px; } }
@@ -390,11 +390,25 @@ footer.site a { color: var(--muted); }
 @keyframes shotIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .js .shot-stack .screen, .js .shot-stack .phone { animation: none; } }
 
-.tour { margin: 8px 0 36px; }
-.tour-shots { display: grid; gap: 16px; align-items: end; grid-template-columns: 1fr; }
-@media (min-width: 720px) { .tour-shots { grid-template-columns: minmax(0, 1fr) minmax(0, 220px); } }
-.tour-shots img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); box-shadow: var(--shadow); background: #0b0e18; }
-.tour-shots .phone { border-radius: 20px; max-width: 260px; justify-self: center; }
-.tour-cap { color: var(--muted); margin: 4px 0 0; }
-.tour-cap strong { color: var(--text); }
 .credit-note { font-size: 13px; color: var(--faint); margin-top: 8px; }
+
+/* Product tour: each app next to its rent-vs-own point */
+.show { display: grid; gap: 28px; align-items: center; margin: 36px 0 76px; }
+@media (min-width: 900px) {
+  .show { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 56px; }
+  .show.flip { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+  .show.flip figure { order: 2; }
+}
+.show figure { margin: 0; }
+.show .app { display: flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+.show .app svg { width: 18px; height: 18px; }
+.show-text h3 { font-size: clamp(26px, 3.4vw, 36px); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 10px; }
+.show-text > p:not(.app):not(.src) { color: var(--muted); font-size: 17px; margin: 0 0 18px; }
+.vs { margin: 0; display: grid; gap: 10px; }
+.vs div { display: grid; grid-template-columns: 52px 1fr; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); }
+.vs dt { font-size: 12px; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; padding-top: 3px; }
+.vs dd { margin: 0; font-size: 15px; color: var(--muted); }
+.vs .rent dt { color: var(--bad); }
+.vs .own { background: var(--ok-bg); border-color: transparent; }
+.vs .own dt { color: var(--ok); }
+.vs .own dd { color: var(--text); }
